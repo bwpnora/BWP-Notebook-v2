@@ -11,7 +11,7 @@ from django.db.models.functions import Coalesce
 from rest_framework import status
 from rest_framework.response import Response
 
-from plane.app.permissions import WorkspaceEntityPermission, allow_permission, ROLE
+from plane.app.permissions import WorkspaceEntityPermission, allow_permission, is_super_admin, ROLE
 
 # Module imports
 from plane.app.serializers import (
@@ -44,11 +44,19 @@ class WorkSpaceMemberViewSet(BaseViewSet):
 
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def list(self, request, slug):
-        workspace_member = WorkspaceMember.objects.get(member=request.user, workspace__slug=slug, is_active=True)
+        is_caller_super = is_super_admin(request.user)
+        workspace_member = WorkspaceMember.objects.filter(
+            member=request.user, workspace__slug=slug, is_active=True
+        ).first()
+        if workspace_member is None and not is_caller_super:
+            return Response(
+                {"error": "Workspace member not found"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
 
         # Get all active workspace members
         workspace_members = self.get_queryset()
-        if workspace_member.role > 5:
+        if is_caller_super or (workspace_member and workspace_member.role > 5):
             serializer = WorkspaceMemberAdminSerializer(workspace_members, fields=("id", "member", "role"), many=True)
         else:
             serializer = WorkSpaceMemberSerializer(workspace_members, fields=("id", "member", "role"), many=True)
@@ -56,7 +64,15 @@ class WorkSpaceMemberViewSet(BaseViewSet):
 
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def retrieve(self, request, slug, pk):
-        workspace_member = WorkspaceMember.objects.get(member=request.user, workspace__slug=slug, is_active=True)
+        is_caller_super = is_super_admin(request.user)
+        workspace_member = WorkspaceMember.objects.filter(
+            member=request.user, workspace__slug=slug, is_active=True
+        ).first()
+        if workspace_member is None and not is_caller_super:
+            return Response(
+                {"error": "Workspace member not found"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
 
         try:
             # Get the specific workspace member by pk
@@ -67,7 +83,7 @@ class WorkSpaceMemberViewSet(BaseViewSet):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
-        if workspace_member.role > ROLE.GUEST.value:
+        if is_caller_super or (workspace_member and workspace_member.role > ROLE.GUEST.value):
             serializer = WorkspaceMemberAdminSerializer(member, fields=("id", "member", "role"))
         else:
             serializer = WorkSpaceMemberSerializer(member, fields=("id", "member", "role"))
@@ -103,17 +119,23 @@ class WorkSpaceMemberViewSet(BaseViewSet):
         )
 
         # check requesting user role
-        requesting_workspace_member = WorkspaceMember.objects.get(
+        is_caller_super = is_super_admin(request.user)
+        requesting_workspace_member = WorkspaceMember.objects.filter(
             workspace__slug=slug, member=request.user, is_active=True
-        )
+        ).first()
+        if requesting_workspace_member is None and not is_caller_super:
+            return Response(
+                {"error": "Workspace member not found"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
 
-        if str(workspace_member.id) == str(requesting_workspace_member.id):
+        if requesting_workspace_member and str(workspace_member.id) == str(requesting_workspace_member.id):
             return Response(
                 {"error": "You cannot remove yourself from the workspace. Please use leave workspace"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        if requesting_workspace_member.role < workspace_member.role:
+        if not is_caller_super and requesting_workspace_member.role < workspace_member.role:
             return Response(
                 {"error": "You cannot remove a user having role higher than you"},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -156,7 +178,7 @@ class WorkSpaceMemberViewSet(BaseViewSet):
         multiple=True,
     )
     @invalidate_cache(path="/api/users/me/settings/")
-    @invalidate_cache(path="api/users/me/workspaces/", user=False, multiple=True)
+    @invalidate_cache(path="/api/users/me/workspaces/", user=False, multiple=True)
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def leave(self, request, slug):
         workspace_member = WorkspaceMember.objects.get(workspace__slug=slug, member=request.user, is_active=True)
@@ -230,6 +252,11 @@ class WorkspaceMemberUserEndpoint(BaseAPIView):
             .annotate(draft_issue_count=Coalesce(Subquery(draft_issue_count, output_field=IntegerField()), 0))
             .first()
         )
+        if workspace_member is None:
+            return Response(
+                {"error": "Workspace member not found"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
         serializer = WorkspaceMemberMeSerializer(workspace_member)
         return Response(serializer.data, status=status.HTTP_200_OK)
 

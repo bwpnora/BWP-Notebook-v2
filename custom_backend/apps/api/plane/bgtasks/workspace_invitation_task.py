@@ -4,6 +4,7 @@
 
 # Python imports
 import logging
+import uuid
 
 # Third party imports
 from celery import shared_task
@@ -22,9 +23,16 @@ from plane.utils.exception_logger import log_exception
 @shared_task
 def workspace_invitation(email, workspace_id, token, current_site, inviter):
     try:
-        user = User.objects.get(email=inviter)
-
         workspace = Workspace.objects.get(pk=workspace_id)
+        user = None
+        if inviter:
+            try:
+                inviter_uuid = uuid.UUID(str(inviter))
+                user = User.objects.filter(pk=inviter_uuid).first()
+            except (ValueError, TypeError):
+                user = User.objects.filter(email=inviter).first()
+        if user is None:
+            user = workspace.owner
         workspace_member_invite = WorkspaceMemberInvite.objects.get(token=token, email=email)
 
         # Relative link

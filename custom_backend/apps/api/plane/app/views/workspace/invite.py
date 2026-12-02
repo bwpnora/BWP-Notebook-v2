@@ -124,7 +124,7 @@ class WorkspaceInvitationsViewset(BaseViewSet):
                 workspace.id,
                 invitation.token,
                 current_site,
-                request.user.email,
+                request.user.email or str(request.user.id),
             )
             track_event.delay(
                 user_id=request.user.id,
@@ -182,7 +182,7 @@ class WorkspaceJoinEndpoint(BaseAPIView):
                 {"error": "Authentication required to accept workspace invitation"},
                 status=status.HTTP_401_UNAUTHORIZED,
             )
-        if request.user.email.lower() != workspace_invite.email.lower():
+        if not request.user.email or request.user.email.lower() != workspace_invite.email.lower():
             return Response(
                 {"error": "You do not have permission to accept this invitation"},
                 status=status.HTTP_403_FORBIDDEN,
