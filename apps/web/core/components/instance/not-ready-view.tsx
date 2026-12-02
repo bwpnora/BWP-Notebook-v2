@@ -40,7 +40,7 @@ export function InstanceNotReady() {
               <div className="flex flex-col items-center gap-11">
                 <BrandLogo className="h-24 w-auto" />
                 <div className="flex max-w-124 flex-col items-center gap-3">
-                  <h1 className="text-h2-semibold text-primary">Welcome to Plane</h1>
+                  <h1 className="text-h2-semibold text-primary">Welcome to BWP Notebook</h1>
                   <p className="text-center text-body-md-regular text-secondary">
                     Set up your instance and create your first workspace to begin managing projects and work.
                   </p>

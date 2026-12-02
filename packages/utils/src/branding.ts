@@ -36,3 +36,18 @@ export function resolveSignInOnlyEmailCheck(response: {
 
   return response.status === "MAGIC_CODE" ? "unique_code" : "password";
 }
+
+export type TSignInOnlyErrorStep = "email" | "password" | "unique_code";
+
+const SIGN_IN_PASSWORD_ERROR_CODES = new Set(["5065"]);
+const SIGN_IN_MAGIC_CODE_ERROR_CODES = new Set(["5080", "5090", "5095", "5100"]);
+
+export function resolveSignInOnlyErrorStep(errorCode: string): TSignInOnlyErrorStep {
+  if (SIGN_IN_PASSWORD_ERROR_CODES.has(errorCode)) {
+    return "password";
+  }
+  if (SIGN_IN_MAGIC_CODE_ERROR_CODES.has(errorCode)) {
+    return "unique_code";
+  }
+  return "email";
+}

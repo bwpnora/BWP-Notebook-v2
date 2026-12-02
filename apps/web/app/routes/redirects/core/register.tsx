@@ -7,7 +7,7 @@
 import { redirect } from "react-router";
 
 export const clientLoader = () => {
-  throw redirect("/sign-up/");
+  throw redirect("/");
 };
 
 export default function Register() {

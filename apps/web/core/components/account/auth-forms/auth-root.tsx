@@ -10,15 +10,10 @@ import { useSearchParams } from "next/navigation";
 // plane imports
 import { useTranslation } from "@plane/i18n";
 import { OAuthOptions } from "@plane/ui";
+import { resolveSignInOnlyErrorStep } from "@plane/utils";
 // helpers
-import type { TAuthErrorInfo } from "@/helpers/authentication.helper";
-import {
-  EAuthModes,
-  EAuthSteps,
-  EAuthenticationErrorCodes,
-  EErrorAlertType,
-  authErrorHandler,
-} from "@/helpers/authentication.helper";
+import type { EAuthenticationErrorCodes, TAuthErrorInfo } from "@/helpers/authentication.helper";
+import { EAuthModes, EAuthSteps, EErrorAlertType, authErrorHandler } from "@/helpers/authentication.helper";
 // hooks
 import { useOAuthConfig } from "@/hooks/oauth";
 import { useInstance } from "@/hooks/store/use-instance";
@@ -63,37 +58,14 @@ export const AuthRoot = observer(function AuthRoot(props: TAuthRoot) {
     if (error_code && authMode) {
       const errorhandler = authErrorHandler(error_code?.toString() as EAuthenticationErrorCodes);
       if (errorhandler) {
-        // password error handler
-        if ([EAuthenticationErrorCodes.AUTHENTICATION_FAILED_SIGN_UP].includes(errorhandler.code)) {
-          setAuthMode(EAuthModes.SIGN_UP);
+        const nextStep = resolveSignInOnlyErrorStep(errorhandler.code);
+        setAuthMode(EAuthModes.SIGN_IN);
+        if (nextStep === "password") {
           setAuthStep(EAuthSteps.PASSWORD);
-        }
-        if ([EAuthenticationErrorCodes.AUTHENTICATION_FAILED_SIGN_IN].includes(errorhandler.code)) {
-          setAuthMode(EAuthModes.SIGN_IN);
-          setAuthStep(EAuthSteps.PASSWORD);
-        }
-        // magic_code error handler
-        if (
-          [
-            EAuthenticationErrorCodes.INVALID_MAGIC_CODE_SIGN_UP,
-            EAuthenticationErrorCodes.INVALID_EMAIL_MAGIC_SIGN_UP,
-            EAuthenticationErrorCodes.EXPIRED_MAGIC_CODE_SIGN_UP,
-            EAuthenticationErrorCodes.EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_UP,
-          ].includes(errorhandler.code)
-        ) {
-          setAuthMode(EAuthModes.SIGN_UP);
+        } else if (nextStep === "unique_code") {
           setAuthStep(EAuthSteps.UNIQUE_CODE);
-        }
-        if (
-          [
-            EAuthenticationErrorCodes.INVALID_MAGIC_CODE_SIGN_IN,
-            EAuthenticationErrorCodes.INVALID_EMAIL_MAGIC_SIGN_IN,
-            EAuthenticationErrorCodes.EXPIRED_MAGIC_CODE_SIGN_IN,
-            EAuthenticationErrorCodes.EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_IN,
-          ].includes(errorhandler.code)
-        ) {
-          setAuthMode(EAuthModes.SIGN_IN);
-          setAuthStep(EAuthSteps.UNIQUE_CODE);
+        } else {
+          setAuthStep(EAuthSteps.EMAIL);
         }
 
         setErrorInfo(errorhandler);

@@ -8,6 +8,8 @@ import { useEffect, useRef } from "react";
 // plane imports
 import type { IWorkspaceMemberInvitation } from "@plane/types";
 import { EOnboardingSteps } from "@plane/types";
+// components
+import { CopyrightFooter } from "@/components/common/copyright-footer";
 // local components
 import { ProfileSetupStep } from "./profile";
 import { RoleSetupStep } from "./role";
@@ -55,10 +57,13 @@ export function OnboardingStepRoot(props: Props) {
 
   return (
     <div ref={scrollContainerRef} className="flex-1 overflow-y-auto">
-      <div className="flex min-h-full items-center justify-center p-8">
-        <div className="w-full max-w-[24rem]">
-          <OnboardingStepContent {...props} />
+      <div className="flex min-h-full flex-col">
+        <div className="flex flex-1 items-center justify-center p-8">
+          <div className="w-full max-w-[24rem]">
+            <OnboardingStepContent {...props} />
+          </div>
         </div>
+        <CopyrightFooter />
       </div>
     </div>
   );

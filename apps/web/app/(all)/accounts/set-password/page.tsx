@@ -22,7 +22,7 @@ function SetPasswordPage() {
       <AuthenticationWrapper pageType={EPageTypes.SET_PASSWORD}>
         <div className="relative z-10 flex h-screen w-screen flex-col overflow-x-hidden overflow-y-auto">
           <div className="flex w-full flex-1 flex-col items-center px-6 pt-6 pb-6 sm:px-8">
-            <AuthHeader type={EAuthModes.SIGN_IN} />
+            <AuthHeader type={EAuthModes.SIGN_IN} pageTitle="Thiết lập mật khẩu" />
             <ResetPasswordForm />
           </div>
           <CopyrightFooter />

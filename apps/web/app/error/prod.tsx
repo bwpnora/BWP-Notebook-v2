@@ -15,24 +15,6 @@ import { CopyrightFooter } from "@/components/common/copyright-footer";
 // layouts
 import DefaultLayout from "@/layouts/default-layout";
 
-const linkMap = [
-  {
-    key: "mail_to",
-    label: "Contact Support",
-    value: "mailto:support@plane.so",
-  },
-  {
-    key: "status",
-    label: "Status Page",
-    value: "https://status.plane.so/",
-  },
-  {
-    key: "twitter_handle",
-    label: "@planepowers",
-    value: "https://x.com/planepowers",
-  },
-];
-
 // Production Error Component
 interface ProdErrorComponentProps {
   onGoHome: () => void;
@@ -54,39 +36,22 @@ export function ProdErrorComponent({ onGoHome }: ProdErrorComponentProps) {
               src={maintenanceModeImage}
               height="176"
               width="288"
-              alt="ProjectSettingImg"
+              alt="Error illustration"
               className="h-full w-full object-fill object-center"
             />
           </div>
           <div className="relative mt-4 flex w-full flex-col gap-4">
             <div className="flex flex-col gap-2.5">
-              <h1 className="text-left text-18 font-semibold text-primary">
-                &#x1F6A7; Looks like something went wrong!
-              </h1>
+              <h1 className="text-left text-18 font-semibold text-primary">&#x1F6A7; Đã xảy ra lỗi không mong muốn!</h1>
               <span className="text-left text-14 font-medium text-secondary">
-                We track these errors automatically and working on getting things back up and running. If the problem
-                persists feel free to contact us. In the meantime, try refreshing.
+                Hệ thống gặp sự cố tạm thời. Vui lòng thử tải lại trang hoặc liên hệ bộ phận IT nếu vấn đề vẫn tiếp
+                diễn.
               </span>
-            </div>
-
-            <div className="mt-1 flex items-center justify-start gap-6">
-              {linkMap.map((link) => (
-                <div key={link.key}>
-                  <a
-                    href={link.value}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-13 text-accent-primary hover:underline"
-                  >
-                    {link.label}
-                  </a>
-                </div>
-              ))}
             </div>
 
             <div className="flex items-center justify-start gap-6">
               <Button variant="primary" size="lg" onClick={onGoHome}>
-                Go to home
+                Về trang chủ
               </Button>
             </div>
           </div>

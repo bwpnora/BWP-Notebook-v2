@@ -19,12 +19,13 @@ const authPageTitleMap = {
 
 type AuthHeaderProps = {
   type: EAuthModes;
+  pageTitle?: string;
 };
 
-export const AuthHeader = observer(function AuthHeader({ type }: AuthHeaderProps) {
+export const AuthHeader = observer(function AuthHeader({ type, pageTitle }: AuthHeaderProps) {
   const { t } = useTranslation();
 
-  return <AuthHeaderBase pageTitle={t(authPageTitleMap[type])} />;
+  return <AuthHeaderBase pageTitle={pageTitle ?? t(authPageTitleMap[type])} />;
 });
 
 type TAuthHeaderBase = {
