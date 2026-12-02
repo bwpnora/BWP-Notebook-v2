@@ -24,13 +24,18 @@ RUNNER_NAME="$(hostname)-${USER}"
 
 echo "=== 1. Checking prerequisites ==="
 sudo usermod -aG docker "$USER" || true
+if command -v apt-get >/dev/null 2>&1; then
+  # Ensure .NET / libicu runtime deps exist (Debian 13 ships libicu76 which actions/runner's installdependencies.sh misses)
+  sudo apt-get update -qq
+  sudo apt-get install -y -qq curl jq libicu-dev libkrb5-3 zlib1g libssl3 >/dev/null
+fi
 mkdir -p "$RUNNER_DIR"
 cd "$RUNNER_DIR"
 
 echo "=== 2. Resolving latest GitHub Actions Runner release ==="
 RUNNER_VERSION="$(curl -sf https://api.github.com/repos/actions/runner/releases/latest | grep -oP '"tag_name":\s*"v\K[^"]+' || true)"
 if [ -z "$RUNNER_VERSION" ]; then
-  RUNNER_VERSION="2.331.0"
+  RUNNER_VERSION="2.338.2"
 fi
 echo "Using actions/runner v${RUNNER_VERSION}"
 
