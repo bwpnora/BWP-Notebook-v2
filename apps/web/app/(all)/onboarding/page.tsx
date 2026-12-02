@@ -8,6 +8,7 @@ import { observer } from "mobx-react";
 import useSWR from "swr";
 
 // components
+import { CopyrightFooter } from "@/components/common/copyright-footer";
 import { LogoSpinner } from "@/components/common/logo-spinner";
 import { OnboardingRoot } from "@/components/onboarding";
 // constants
@@ -49,13 +50,16 @@ function OnboardingPage() {
       <div className="relative flex size-full overflow-hidden rounded-lg bg-canvas transition-all duration-300 ease-in-out">
         <div className="size-full flex-grow overflow-hidden p-2 transition-all duration-300 ease-in-out">
           <div className="shadow-md relative flex h-full w-full flex-col overflow-hidden rounded-lg border border-subtle bg-surface-1">
-            {user && !invitationsLoader ? (
-              <OnboardingRoot invitations={invitations ?? []} />
-            ) : (
-              <div className="grid h-full w-full place-items-center">
-                <LogoSpinner />
-              </div>
-            )}
+            <div className="flex-1 overflow-y-auto">
+              {user && !invitationsLoader ? (
+                <OnboardingRoot invitations={invitations ?? []} />
+              ) : (
+                <div className="grid h-full w-full place-items-center">
+                  <LogoSpinner />
+                </div>
+              )}
+            </div>
+            <CopyrightFooter />
           </div>
         </div>
       </div>

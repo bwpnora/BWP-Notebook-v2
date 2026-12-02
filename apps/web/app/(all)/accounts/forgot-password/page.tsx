@@ -8,6 +8,7 @@ import { observer } from "mobx-react";
 // components
 import { ForgotPasswordForm } from "@/components/account/auth-forms/forgot-password";
 import { AuthHeader } from "@/components/auth-screens/header";
+import { CopyrightFooter } from "@/components/common/copyright-footer";
 // helpers
 import { EAuthModes, EPageTypes } from "@/helpers/authentication.helper";
 // layouts
@@ -18,9 +19,12 @@ function ForgotPasswordPage() {
   return (
     <DefaultLayout>
       <AuthenticationWrapper pageType={EPageTypes.NON_AUTHENTICATED}>
-        <div className="relative z-10 flex h-screen w-screen flex-col items-center overflow-hidden overflow-y-auto px-8 pt-6 pb-10">
-          <AuthHeader type={EAuthModes.SIGN_IN} />
-          <ForgotPasswordForm />
+        <div className="relative z-10 flex h-screen w-screen flex-col overflow-x-hidden overflow-y-auto">
+          <div className="flex w-full flex-1 flex-col items-center px-6 pt-6 pb-6 sm:px-8">
+            <AuthHeader type={EAuthModes.SIGN_IN} />
+            <ForgotPasswordForm />
+          </div>
+          <CopyrightFooter />
         </div>
       </AuthenticationWrapper>
     </DefaultLayout>

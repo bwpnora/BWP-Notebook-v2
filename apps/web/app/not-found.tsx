@@ -9,6 +9,8 @@ import Link from "next/link";
 import { Button } from "@plane/propel/button";
 // images
 import Image404 from "@/app/assets/404.svg?url";
+// components
+import { CopyrightFooter } from "@/components/common/copyright-footer";
 // types
 import type { Route } from "./+types/not-found";
 
@@ -19,8 +21,8 @@ export const meta: Route.MetaFunction = () => [
 
 function PageNotFound() {
   return (
-    <div className={`h-screen w-full overflow-hidden bg-surface-1`}>
-      <div className="grid h-full place-items-center p-4">
+    <div className="flex h-screen w-full flex-col overflow-y-auto bg-surface-1">
+      <div className="grid flex-1 place-items-center p-4">
         <div className="space-y-8 text-center">
           <div className="relative mx-auto h-60 w-60 lg:h-80 lg:w-80">
             <img src={Image404} className="h-full w-full object-contain" alt="404- Page not found" />
@@ -41,6 +43,7 @@ function PageNotFound() {
           </Link>
         </div>
       </div>
+      <CopyrightFooter />
     </div>
   );
 }

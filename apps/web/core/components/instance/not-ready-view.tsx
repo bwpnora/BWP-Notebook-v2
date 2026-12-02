@@ -10,6 +10,7 @@ import { Button } from "@plane/propel/button";
 import GradientBgLogo from "@/app/assets/auth/gradient-bg-logo.webp?url";
 // components
 import { BrandLogo } from "@/components/common/brand-logo";
+import { CopyrightFooter } from "@/components/common/copyright-footer";
 import DefaultLayout from "@/layouts/default-layout";
 
 export function InstanceNotReady() {
@@ -30,26 +31,29 @@ export function InstanceNotReady() {
           aria-hidden="true"
         />
         {/* Main content */}
-        <div className="flex h-full w-full flex-col items-center px-8 pt-6 pb-10">
-          <div className="sticky top-0 flex w-full shrink-0 items-center justify-between gap-6">
-            <BrandLogo className="h-10 w-auto" />
-          </div>
-          <div className="flex h-full w-full flex-col items-center justify-center gap-7">
-            <div className="flex flex-col items-center gap-11">
-              <BrandLogo className="h-24 w-auto" />
-              <div className="flex max-w-124 flex-col items-center gap-3">
-                <h1 className="text-h2-semibold text-primary">Welcome to Plane</h1>
-                <p className="text-center text-body-md-regular text-secondary">
-                  Set up your instance and create your first workspace to begin managing projects and work.
-                </p>
-              </div>
+        <div className="flex h-full w-full flex-col overflow-y-auto">
+          <div className="flex w-full flex-1 flex-col items-center px-8 pt-6 pb-6">
+            <div className="sticky top-0 flex w-full shrink-0 items-center justify-between gap-6">
+              <BrandLogo className="h-10 w-auto" />
             </div>
-            <a href={GOD_MODE_URL} className="w-72">
-              <Button variant="primary" className="w-full" size="xl">
-                Get started
-              </Button>
-            </a>
+            <div className="flex w-full flex-1 flex-col items-center justify-center gap-7 py-6">
+              <div className="flex flex-col items-center gap-11">
+                <BrandLogo className="h-24 w-auto" />
+                <div className="flex max-w-124 flex-col items-center gap-3">
+                  <h1 className="text-h2-semibold text-primary">Welcome to Plane</h1>
+                  <p className="text-center text-body-md-regular text-secondary">
+                    Set up your instance and create your first workspace to begin managing projects and work.
+                  </p>
+                </div>
+              </div>
+              <a href={GOD_MODE_URL} className="w-72">
+                <Button variant="primary" className="w-full" size="xl">
+                  Get started
+                </Button>
+              </a>
+            </div>
           </div>
+          <CopyrightFooter />
         </div>
       </div>
     </DefaultLayout>

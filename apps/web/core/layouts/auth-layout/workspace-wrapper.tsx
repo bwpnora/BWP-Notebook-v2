@@ -20,6 +20,7 @@ import { cn } from "@plane/utils";
 import WorkSpaceNotAvailable from "@/app/assets/workspace/workspace-not-available.png?url";
 // components
 import { BrandLogo } from "@/components/common/brand-logo";
+import { CopyrightFooter } from "@/components/common/copyright-footer";
 import { LogoSpinner } from "@/components/common/logo-spinner";
 // constants
 import {
@@ -163,8 +164,8 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
   // if workspaces are there and we are trying to access the workspace that we are not part of then show the existing workspaces
   if (currentWorkspace === undefined && !currentWorkspaceInfo) {
     return (
-      <div className="relative flex h-full w-full flex-col items-center justify-center bg-surface-2">
-        <div className="relative container mx-auto flex h-full w-full flex-col overflow-hidden overflow-y-auto px-5 py-14 md:px-0">
+      <div className="relative flex h-full w-full flex-col overflow-y-auto bg-surface-2">
+        <div className="relative container mx-auto flex w-full flex-1 flex-col px-5 py-14 md:px-0">
           <div className="relative flex flex-shrink-0 items-center justify-between gap-4">
             <div className="z-10 flex-shrink-0 bg-surface-2 py-4">
               <BrandLogo className="h-10 w-auto" />
@@ -185,7 +186,7 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
               </button>
             </div>
           </div>
-          <div className="relative flex h-full w-full flex-grow flex-col items-center justify-center space-y-3">
+          <div className="relative flex w-full flex-grow flex-col items-center justify-center space-y-3 py-6">
             <div className="relative flex-shrink-0">
               <img
                 src={WorkSpaceNotAvailable}
@@ -218,6 +219,7 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
 
           <div className="absolute top-0 bottom-0 left-4 w-0 bg-layer-1 md:w-0.5" />
         </div>
+        <CopyrightFooter />
       </div>
     );
   }
@@ -225,8 +227,8 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
   // while user does not have access to view that workspace
   if (currentWorkspaceInfo === undefined) {
     return (
-      <div className={`h-screen w-full overflow-hidden bg-surface-1`}>
-        <div className="grid h-full place-items-center p-4">
+      <div className="flex h-screen w-full flex-col overflow-y-auto bg-surface-1">
+        <div className="grid flex-1 place-items-center p-4">
           <div className="space-y-8 text-center">
             <div className="space-y-2">
               <h3 className="text-16 font-semibold">Not Authorized!</h3>
@@ -249,6 +251,7 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
             </div>
           </div>
         </div>
+        <CopyrightFooter />
       </div>
     );
   }

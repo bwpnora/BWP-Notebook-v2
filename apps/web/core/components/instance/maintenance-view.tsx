@@ -11,6 +11,7 @@ import maintenanceModeLightModeImage from "@/app/assets/instance/maintenance-mod
 // layouts
 import DefaultLayout from "@/layouts/default-layout";
 // components
+import { CopyrightFooter } from "@/components/common/copyright-footer";
 import { MaintenanceMessage } from "./maintenance-message";
 
 export function MaintenanceView() {
@@ -20,19 +21,22 @@ export function MaintenanceView() {
   const maintenanceModeImage = resolvedTheme === "dark" ? maintenanceModeDarkModeImage : maintenanceModeLightModeImage;
   return (
     <DefaultLayout>
-      <div className="relative container mx-auto flex h-full w-full max-w-xl flex-col items-center justify-center gap-2 gap-y-6 bg-surface-1 text-center">
-        <div className="relative w-full">
-          <img
-            src={maintenanceModeImage}
-            height="176"
-            width="288"
-            alt="ProjectSettingImg"
-            className="h-full w-full object-fill object-center"
-          />
+      <div className="flex h-full w-full flex-col overflow-y-auto bg-surface-1">
+        <div className="relative container mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-2 gap-y-6 px-6 py-8 text-center">
+          <div className="relative w-full">
+            <img
+              src={maintenanceModeImage}
+              height="176"
+              width="288"
+              alt="ProjectSettingImg"
+              className="h-full w-full object-fill object-center"
+            />
+          </div>
+          <div className="relative mt-4 flex w-full flex-col gap-4">
+            <MaintenanceMessage />
+          </div>
         </div>
-        <div className="relative mt-4 flex w-full flex-col gap-4">
-          <MaintenanceMessage />
-        </div>
+        <CopyrightFooter />
       </div>
     </DefaultLayout>
   );
