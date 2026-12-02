@@ -4,14 +4,18 @@
  * See the LICENSE file for details.
  */
 
-import React from "react";
+import React, { useEffect } from "react";
 import { useParams } from "next/navigation";
 import { observer } from "mobx-react";
 // i18n
 import { useTranslation } from "@plane/i18n";
 // components
+import { LogoSpinner } from "@/components/common/logo-spinner";
 import { PageHead } from "@/components/core/page-title";
 import { MemberPortalHeader, MemberTaskForm } from "@/components/member-portal";
+// constants & hooks
+import { ENABLE_CREATE_TASK_PORTAL } from "@/constants/feature-flags";
+import { useAppRouter } from "@/hooks/use-app-router";
 
 type CreateTaskPageProps = {
   params?: {
@@ -21,14 +25,29 @@ type CreateTaskPageProps = {
 
 function CreateTaskPage(props: CreateTaskPageProps) {
   const params = useParams();
+  const router = useAppRouter();
   const routeWorkspaceSlug = props?.params?.workspaceSlug;
   const workspaceSlug =
     routeWorkspaceSlug ||
-    (Array.isArray(params?.workspaceSlug) ? params.workspaceSlug[0] : params?.workspaceSlug) ||
+    (Array.isArray(params?.workspaceSlug) ? params?.workspaceSlug[0] : params?.workspaceSlug) ||
     "";
 
   const { currentLocale } = useTranslation();
   const isVietnamese = currentLocale === "vi-VN" || currentLocale?.startsWith("vi") || !currentLocale;
+
+  useEffect(() => {
+    if (!ENABLE_CREATE_TASK_PORTAL) {
+      router.replace(workspaceSlug ? `/${workspaceSlug}` : "/");
+    }
+  }, [router, workspaceSlug]);
+
+  if (!ENABLE_CREATE_TASK_PORTAL) {
+    return (
+      <div className="grid h-full w-full place-items-center">
+        <LogoSpinner />
+      </div>
+    );
+  }
 
   return (
     <div className="bg-custom-background-90 flex h-full w-full flex-col overflow-y-auto">

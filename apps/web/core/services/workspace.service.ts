@@ -28,6 +28,9 @@ import type {
   IWorkspaceUserPropertiesResponse,
   IDirectMemberCreateData,
   IDirectMemberCreateResponse,
+  IAvailableCrossWorkspaceUsersResponse,
+  IAddExistingMembersData,
+  IAddExistingMembersResponse,
 } from "@plane/types";
 // services
 import { APIService } from "@/services/api.service";
@@ -165,6 +168,30 @@ export class WorkspaceService extends APIService {
 
   async directCreateMember(workspaceSlug: string, data: IDirectMemberCreateData): Promise<IDirectMemberCreateResponse> {
     return this.post(`/api/workspaces/${workspaceSlug}/members/direct-create/`, data)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  async fetchAvailableCrossWorkspaceUsers(
+    workspaceSlug: string,
+    params?: {
+      search?: string;
+      source_workspace_id?: string;
+    }
+  ): Promise<IAvailableCrossWorkspaceUsersResponse> {
+    return this.get(`/api/workspaces/${workspaceSlug}/members/available-users/`, {
+      params,
+    })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  async addExistingMembers(workspaceSlug: string, data: IAddExistingMembersData): Promise<IAddExistingMembersResponse> {
+    return this.post(`/api/workspaces/${workspaceSlug}/members/add-existing/`, data)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;

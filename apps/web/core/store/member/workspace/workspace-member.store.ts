@@ -10,6 +10,8 @@ import { computedFn } from "mobx-utils";
 // types
 import type { EUserPermissions } from "@plane/constants";
 import type {
+  IAddExistingMembersData,
+  IAddExistingMembersResponse,
   IDirectMemberCreateData,
   IDirectMemberCreateResponse,
   IWorkspaceBulkInviteFormData,
@@ -60,6 +62,7 @@ export interface IWorkspaceMemberStore {
   // invite actions
   inviteMembersToWorkspace: (workspaceSlug: string, data: IWorkspaceBulkInviteFormData) => Promise<void>;
   directCreateMember: (workspaceSlug: string, data: IDirectMemberCreateData) => Promise<IDirectMemberCreateResponse>;
+  addExistingMembers: (workspaceSlug: string, data: IAddExistingMembersData) => Promise<IAddExistingMembersResponse>;
   updateMemberInvitation: (
     workspaceSlug: string,
     invitationId: string,
@@ -101,6 +104,7 @@ export class WorkspaceMemberStore implements IWorkspaceMemberStore {
       updateMemberInvitation: action,
       deleteMemberInvitation: action,
       directCreateMember: action,
+      addExistingMembers: action,
     });
     // initialize filters store
     this.filtersStore = new WorkspaceMemberFiltersStore();
@@ -330,7 +334,29 @@ export class WorkspaceMemberStore implements IWorkspaceMemberStore {
     data: IDirectMemberCreateData
   ): Promise<IDirectMemberCreateResponse> => {
     const response = await this.workspaceService.directCreateMember(workspaceSlug, data);
-    await this.fetchWorkspaceMembers(workspaceSlug);
+    try {
+      await this.fetchWorkspaceMembers(workspaceSlug);
+    } catch (refreshError) {
+      console.error("Failed to refresh workspace members after direct create:", refreshError);
+    }
+    return response;
+  };
+
+  /**
+   * @description attach existing user accounts from other workspaces into this workspace
+   * @param workspaceSlug
+   * @param data
+   */
+  addExistingMembers = async (
+    workspaceSlug: string,
+    data: IAddExistingMembersData
+  ): Promise<IAddExistingMembersResponse> => {
+    const response = await this.workspaceService.addExistingMembers(workspaceSlug, data);
+    try {
+      await this.fetchWorkspaceMembers(workspaceSlug);
+    } catch (refreshError) {
+      console.error("Failed to refresh workspace members after adding existing members:", refreshError);
+    }
     return response;
   };
 

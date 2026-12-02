@@ -10,6 +10,7 @@ import { Outlet } from "react-router";
 import { GlobalModals } from "@/components/common/modal/global";
 import { MemberAutoCreateTaskModal } from "@/components/member-portal/member-auto-create-task-modal";
 import { WorkspaceContentWrapper } from "@/components/workspace/content-wrapper";
+import { ENABLE_CREATE_TASK_PORTAL } from "@/constants/feature-flags";
 import { WorkspaceAuthWrapper } from "@/layouts/auth-layout/workspace-wrapper";
 import { AppRailVisibilityProvider } from "@/lib/app-rail";
 import { AuthenticationWrapper } from "@/lib/wrappers/authentication-wrapper";
@@ -19,9 +20,10 @@ const WorkspaceInnerLayout = observer(function WorkspaceInnerLayout({ workspaceS
   const pathname = usePathname();
 
   const isCreateTaskRoute = Boolean(
-    pathname === `/${workspaceSlug}/create-task` ||
-    pathname === `/${workspaceSlug}/create-task/` ||
-    pathname?.startsWith(`/${workspaceSlug}/create-task/`)
+    ENABLE_CREATE_TASK_PORTAL &&
+    (pathname === `/${workspaceSlug}/create-task` ||
+      pathname === `/${workspaceSlug}/create-task/` ||
+      pathname?.startsWith(`/${workspaceSlug}/create-task/`))
   );
 
   return isCreateTaskRoute ? (

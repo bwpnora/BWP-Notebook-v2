@@ -100,9 +100,12 @@ export const UserMenuRoot = observer(function UserMenuRoot() {
             </div>
             <div className="text-center">
               <p className="text-body-sm-medium">
-                {currentUser?.first_name} {currentUser?.last_name}
+                {[currentUser?.first_name, currentUser?.last_name].filter(Boolean).join(" ") ||
+                  currentUser?.display_name}
               </p>
-              <p className="text-caption-md-regular">{currentUser?.email}</p>
+              <p className="text-caption-md-regular">
+                {currentUser?.email || (currentUser?.username ? `@${currentUser.username}` : "")}
+              </p>
             </div>
           </div>
         </div>

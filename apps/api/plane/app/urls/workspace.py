@@ -6,6 +6,10 @@ from django.urls import path
 
 
 from plane.app.views.workspace.direct_member import DirectMemberCreateEndpoint
+from plane.app.views.workspace.existing_member import (
+    WorkspaceAddExistingMembersEndpoint,
+    WorkspaceAvailableUsersEndpoint,
+)
 from plane.app.views import (
     UserWorkspaceInvitationsViewSet,
     WorkSpaceViewSet,
@@ -94,6 +98,16 @@ urlpatterns = [
         "workspaces/<str:slug>/members/direct-create/",
         DirectMemberCreateEndpoint.as_view(),
         name="workspace-member-direct-create",
+    ),
+    path(
+        "workspaces/<str:slug>/members/available-users/",
+        WorkspaceAvailableUsersEndpoint.as_view(),
+        name="workspace-member-available-users",
+    ),
+    path(
+        "workspaces/<str:slug>/members/add-existing/",
+        WorkspaceAddExistingMembersEndpoint.as_view(),
+        name="workspace-member-add-existing",
     ),
     path(
         "workspaces/<str:slug>/project-members/",

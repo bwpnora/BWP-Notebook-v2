@@ -27,3 +27,45 @@ export interface IDirectMemberCreateResponse {
   project_id?: string;
   project_role?: number;
 }
+
+export interface ICrossWorkspaceSource {
+  id: string;
+  name: string;
+  slug: string;
+  role?: number;
+}
+
+export interface IAvailableCrossWorkspaceUser {
+  id: string;
+  username: string;
+  display_name: string;
+  first_name: string;
+  last_name: string;
+  email: string | null;
+  avatar_url: string | null;
+  workspaces: ICrossWorkspaceSource[];
+}
+
+export interface IAvailableCrossWorkspaceUsersResponse {
+  source_workspaces: ICrossWorkspaceSource[];
+  users: IAvailableCrossWorkspaceUser[];
+}
+
+export interface IAddExistingMembersData {
+  members: Array<{
+    user_id: string;
+    role: number;
+  }>;
+}
+
+export interface IAddExistingMembersResponse {
+  added: Array<{
+    id: string;
+    username: string;
+    display_name: string;
+    email: string | null;
+    role: number;
+    reactivated: boolean;
+  }>;
+  count: number;
+}

@@ -21,7 +21,7 @@ import { PageHead } from "@/components/core/page-title";
 import { MemberListFiltersDropdown } from "@/components/project/dropdowns/filters/member-list";
 import { WorkspaceMembersList } from "@/components/workspace/settings/members-list";
 import { SettingsContentWrapper } from "@/components/settings/content-wrapper";
-import { SendWorkspaceInvitationModal, DirectMemberCreateModal } from "@/components/workspace/members";
+import { DirectMemberCreateModal } from "@/components/workspace/members";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useWorkspace } from "@/hooks/store/use-workspace";
@@ -33,7 +33,6 @@ import { MembersWorkspaceSettingsHeader } from "./header";
 const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsPage({ params }: Route.ComponentProps) {
   // states
   const [createModal, setCreateModal] = useState(false);
-  const [inviteModal, setInviteModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
   // router
   const { workspaceSlug } = params;
@@ -56,7 +55,7 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
     try {
       await inviteMembersToWorkspace(workspaceSlug, data);
 
-      setInviteModal(false);
+      setCreateModal(false);
 
       setToast({
         type: TOAST_TYPE.SUCCESS,
@@ -64,18 +63,13 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
         message: t("workspace_settings.settings.members.invitations_sent_successfully"),
       });
     } catch (error: unknown) {
-      let message = undefined;
-      if (error instanceof Error) {
-        const err = error as Error & { error?: string };
-        message = err.error;
-      }
+      const err = error as { error?: string; message?: string } | undefined;
+      const message = err?.error || err?.message;
       setToast({
         type: TOAST_TYPE.ERROR,
         title: "Error!",
         message: `${message ?? t("something_went_wrong_please_try_again")}`,
       });
-
-      throw error;
     }
   };
 
@@ -106,19 +100,7 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
         isOpen={createModal}
         onClose={() => setCreateModal(false)}
         workspaceSlug={workspaceSlug}
-        onSwitchToInvite={() => {
-          setCreateModal(false);
-          setInviteModal(true);
-        }}
-      />
-      <SendWorkspaceInvitationModal
-        isOpen={inviteModal}
-        onClose={() => setInviteModal(false)}
-        onSubmit={handleWorkspaceInvite}
-        onSwitchToDirectCreate={() => {
-          setInviteModal(false);
-          setCreateModal(true);
-        }}
+        onInviteSubmit={handleWorkspaceInvite}
       />
       <section
         className={cn("size-full", {

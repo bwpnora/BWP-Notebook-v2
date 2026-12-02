@@ -250,14 +250,16 @@ export class BaseUserPermissionStore implements IBaseUserPermissionStore {
       if (response) {
         runInAction(() => {
           set(this.workspaceUserInfo, [workspaceSlug], response);
-          this.loader = false;
         });
       }
       return response;
     } catch (error) {
       console.error("Error fetching user workspace information", error);
-      this.loader = false;
       throw error;
+    } finally {
+      runInAction(() => {
+        this.loader = false;
+      });
     }
   };
 

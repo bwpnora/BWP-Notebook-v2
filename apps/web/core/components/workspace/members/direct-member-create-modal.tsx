@@ -4,19 +4,24 @@
  * See the LICENSE file for details.
  */
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import { useForm, Controller } from "react-hook-form";
-import { Wand2, KeyRound, Eye, EyeOff, UserPlus, Mail, Shield, AlertCircle } from "lucide-react";
+import { Wand2, KeyRound, Eye, EyeOff, UserPlus, Mail, Shield, AlertCircle, Building2 } from "lucide-react";
 import { Button } from "@plane/propel/button";
 import { ChevronDownIcon } from "@plane/propel/icons";
 import { TOAST_TYPE, setToast } from "@plane/propel/toast";
 import { Tooltip } from "@plane/propel/tooltip";
-import type { IDirectMemberCreateData, IDirectMemberCreateResponse } from "@plane/types";
+import type { IDirectMemberCreateData, IDirectMemberCreateResponse, IWorkspaceBulkInviteFormData } from "@plane/types";
 import { CustomSelect, EModalPosition, EModalWidth, ModalCore } from "@plane/ui";
+import { cn } from "@plane/utils";
+import { InvitationFields } from "@/components/workspace/invite-modal/fields";
+import { InvitationModalActions } from "@/components/workspace/invite-modal/actions";
 import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
+import { useWorkspaceInvitationActions } from "@/hooks/use-workspace-invitation";
+import { AddExistingMemberForm } from "./add-existing-member-form";
 import { CredentialSummaryCard } from "./credential-summary-card";
 
 /**
@@ -457,6 +462,41 @@ export const DirectMemberCreateForm = observer(function DirectMemberCreateForm(p
   );
 });
 
+type TEmbeddedWorkspaceInviteFormProps = {
+  workspaceSlug: string;
+  onSubmit: (data: IWorkspaceBulkInviteFormData) => Promise<void> | undefined;
+  onCancel: () => void;
+};
+
+const EmbeddedWorkspaceInviteForm = observer(function EmbeddedWorkspaceInviteForm(
+  props: TEmbeddedWorkspaceInviteFormProps
+) {
+  const { workspaceSlug, onSubmit, onCancel } = props;
+  const { control, fields, formState, remove, onFormSubmit, handleClose, appendField } = useWorkspaceInvitationActions({
+    onSubmit,
+    onClose: onCancel,
+  });
+
+  return (
+    <form onSubmit={onFormSubmit} className="p-5">
+      <InvitationFields
+        workspaceSlug={workspaceSlug}
+        fields={fields}
+        control={control}
+        formState={formState}
+        remove={remove}
+      />
+      <InvitationModalActions
+        isSubmitting={formState.isSubmitting}
+        handleClose={handleClose}
+        appendField={appendField}
+      />
+    </form>
+  );
+});
+
+export type TWorkspaceAddMemberTab = "direct" | "existing" | "invite";
+
 export type TDirectMemberCreateModalProps = {
   isOpen: boolean;
   onClose: () => void;
@@ -465,20 +505,51 @@ export type TDirectMemberCreateModalProps = {
   workspaceSlug?: string;
   onSuccess?: () => void;
   onSwitchToInvite?: () => void;
+  onInviteSubmit?: (data: IWorkspaceBulkInviteFormData) => Promise<void> | undefined;
 };
 
 export const DirectMemberCreateModal = observer(function DirectMemberCreateModal(props: TDirectMemberCreateModalProps) {
-  const { isOpen, onClose, projectId, projectName, workspaceSlug, onSuccess, onSwitchToInvite } = props;
+  const { isOpen, onClose, projectId, projectName, workspaceSlug, onSuccess, onSwitchToInvite, onInviteSubmit } = props;
+  const params = useParams();
+  const resolvedWorkspaceSlug = (workspaceSlug ?? (params?.workspaceSlug as string | undefined))?.toString() ?? "";
+
   const [createdData, setCreatedData] = useState<IDirectMemberCreateResponse | null>(null);
+  const [activeTab, setActiveTab] = useState<TWorkspaceAddMemberTab>("direct");
+
+  const showUnifiedWorkspaceTabs = !projectId;
+
+  useEffect(() => {
+    if (!isOpen) {
+      const timeout = setTimeout(() => {
+        setCreatedData(null);
+        setActiveTab("direct");
+      }, 200);
+      return () => clearTimeout(timeout);
+    }
+  }, [isOpen]);
 
   const handleClose = () => {
-    setCreatedData(null);
     onClose();
   };
 
   const handleSuccess = (data: IDirectMemberCreateResponse) => {
     setCreatedData(data);
     if (onSuccess) onSuccess();
+  };
+
+  const handleExistingSuccess = () => {
+    if (onSuccess) onSuccess();
+    handleClose();
+  };
+
+  const getHeaderSubtitle = () => {
+    if (projectId || activeTab === "direct") {
+      return "Khởi tạo tài khoản trực tiếp không yêu cầu xác nhận email. Admin sẽ nhận mật khẩu bàn giao ngay sau khi tạo.";
+    }
+    if (activeTab === "existing") {
+      return "Chọn tài khoản đã có từ đơn vị khác để cấp quyền tham gia thêm vào đơn vị này. Tài khoản giữ nguyên mật khẩu và có thể chuyển đổi giữa các đơn vị.";
+    }
+    return "Gửi lời mời qua email để người dùng xác nhận tham gia vào đơn vị.";
   };
 
   return (
@@ -501,19 +572,82 @@ export const DirectMemberCreateModal = observer(function DirectMemberCreateModal
             <h3 className="text-16 font-medium text-primary">
               {projectId ? "Tạo tài khoản thành viên phòng ban" : "Thêm thành viên đơn vị"}
             </h3>
-            <p className="mt-0.5 text-13 text-secondary">
-              Khởi tạo tài khoản trực tiếp không yêu cầu xác nhận email. Admin sẽ nhận mật khẩu bàn giao ngay sau khi
-              tạo.
-            </p>
+            <p className="mt-0.5 text-13 text-secondary">{getHeaderSubtitle()}</p>
           </div>
-          <DirectMemberCreateForm
-            workspaceSlug={workspaceSlug}
-            projectId={projectId}
-            projectName={projectName}
-            onSuccess={handleSuccess}
-            onCancel={handleClose}
-            onSwitchToInvite={onSwitchToInvite}
-          />
+
+          {showUnifiedWorkspaceTabs && (
+            <div className="flex flex-wrap gap-4 border-b border-subtle px-5 pt-3">
+              <button
+                type="button"
+                onClick={() => setActiveTab("direct")}
+                className={cn(
+                  "flex items-center gap-1.5 border-b-2 pb-2.5 text-13 font-medium transition-colors",
+                  activeTab === "direct"
+                    ? "border-accent-primary text-accent-primary"
+                    : "border-transparent text-secondary hover:text-primary"
+                )}
+              >
+                <UserPlus className="h-4 w-4" />
+                Tạo tài khoản trực tiếp
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("existing")}
+                className={cn(
+                  "flex items-center gap-1.5 border-b-2 pb-2.5 text-13 font-medium transition-colors",
+                  activeTab === "existing"
+                    ? "border-accent-primary text-accent-primary"
+                    : "border-transparent text-secondary hover:text-primary"
+                )}
+              >
+                <Building2 className="h-4 w-4" />
+                Từ đơn vị khác
+              </button>
+              {(onInviteSubmit || onSwitchToInvite) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (onInviteSubmit) {
+                      setActiveTab("invite");
+                    } else if (onSwitchToInvite) {
+                      onSwitchToInvite();
+                    }
+                  }}
+                  className={cn(
+                    "flex items-center gap-1.5 border-b-2 pb-2.5 text-13 font-medium transition-colors",
+                    activeTab === "invite"
+                      ? "border-accent-primary text-accent-primary"
+                      : "border-transparent text-secondary hover:text-primary"
+                  )}
+                >
+                  <Mail className="h-4 w-4" />
+                  Mời qua email
+                </button>
+              )}
+            </div>
+          )}
+
+          {!showUnifiedWorkspaceTabs || activeTab === "direct" ? (
+            <DirectMemberCreateForm
+              workspaceSlug={resolvedWorkspaceSlug}
+              projectId={projectId}
+              projectName={projectName}
+              onSuccess={handleSuccess}
+              onCancel={handleClose}
+            />
+          ) : activeTab === "existing" ? (
+            <AddExistingMemberForm
+              workspaceSlug={resolvedWorkspaceSlug}
+              onSuccess={handleExistingSuccess}
+              onCancel={handleClose}
+            />
+          ) : onInviteSubmit ? (
+            <EmbeddedWorkspaceInviteForm
+              workspaceSlug={resolvedWorkspaceSlug}
+              onSubmit={onInviteSubmit}
+              onCancel={handleClose}
+            />
+          ) : null}
         </div>
       )}
     </ModalCore>
