@@ -8,7 +8,8 @@ import { USER_TRACKER_ELEMENTS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // ui
 import { getButtonStyling } from "@plane/propel/button";
-import { PlaneLogo } from "@plane/propel/icons";
+// components
+import { BrandLogo } from "@/components/common/brand-logo";
 // helpers
 import { cn } from "@plane/utils";
 
@@ -69,7 +70,7 @@ export function ProductUpdatesFooter() {
         )}
         rel="noreferrer"
       >
-        <PlaneLogo className="h-4 w-auto text-primary" />
+        <BrandLogo variant="mark" className="h-4 w-auto" />
         {t("powered_by_plane_pages")}
       </a>
     </div>
