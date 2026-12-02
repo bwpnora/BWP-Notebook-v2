@@ -1,0 +1,1 @@
+import{M as e,s as t}from"./chunk-KS7C4IRE-CvwQ-9qi.js";import{t as n}from"./jsx-runtime-BAWW55__.js";import{t as r}from"./mobxreact.esm-DWtW7Iuz.js";var i=n();function a(){return(0,i.jsx)(t,{})}var o=e(r(a));export{o as default};

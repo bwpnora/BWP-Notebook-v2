@@ -1,0 +1,1 @@
+import{M as e,o as t}from"./chunk-KS7C4IRE-CvwQ-9qi.js";import{t as n}from"./jsx-runtime-BAWW55__.js";var r=n();function i(){return(0,r.jsx)(t,{to:`/`,replace:!0})}var a=e(i);export{a as default};

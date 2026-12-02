@@ -1,0 +1,1 @@
+import{r as e}from"./navigation-BERh5Jwb.js";var t=()=>e();export{t};

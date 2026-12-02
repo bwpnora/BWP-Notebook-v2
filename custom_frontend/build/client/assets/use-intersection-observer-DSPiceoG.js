@@ -1,0 +1,1 @@
+import{H as e,I as t}from"./chunk-KS7C4IRE-CvwQ-9qi.js";var n=e(t()),r=(e,t,r,i)=>{(0,n.useEffect)(()=>{if(t){let n=new IntersectionObserver(e=>{e[e.length-1].isIntersecting&&r&&r()},{root:e?.current,rootMargin:i});return n.observe(t),()=>{t&&n.unobserve(t)}}},[i,r,t,e.current])};export{r as t};

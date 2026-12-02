@@ -1,0 +1,1 @@
+import{M as e,w as t}from"./chunk-KS7C4IRE-CvwQ-9qi.js";var n=({params:e,request:n})=>{let r=new URL(n.url).searchParams;throw t(`/settings/profile/${e[`*`]||`general`}?${r.toString()}`)},r=e(function(){return null});export{n as clientLoader,r as default};

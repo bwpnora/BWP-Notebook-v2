@@ -1,0 +1,1 @@
+import{M as e,w as t}from"./chunk-KS7C4IRE-CvwQ-9qi.js";var n=()=>{throw t(`/settings/profile/api-tokens/`)},r=e(function(){return null});export{n as clientLoader,r as default};

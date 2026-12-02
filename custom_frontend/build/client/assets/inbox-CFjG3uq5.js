@@ -1,0 +1,1 @@
+import{M as e,w as t}from"./chunk-KS7C4IRE-CvwQ-9qi.js";var n=({params:e})=>{let{workspaceSlug:n,projectId:r}=e;throw t(`/${n}/projects/${r}/intake/`)},r=e(function(){return null});export{n as clientLoader,r as default};

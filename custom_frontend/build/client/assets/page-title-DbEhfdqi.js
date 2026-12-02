@@ -1,0 +1,1 @@
+import{H as e,I as t}from"./chunk-KS7C4IRE-CvwQ-9qi.js";var n=e(t());function r(e){let{title:t}=e;return(0,n.useEffect)(()=>{t&&(document.title=t??`BWP Notebook - Sổ tay công việc`)},[t]),null}export{r as t};

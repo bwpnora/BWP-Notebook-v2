@@ -1,0 +1,1 @@
+import{M as e,s as t}from"./chunk-KS7C4IRE-CvwQ-9qi.js";import{t as n}from"./jsx-runtime-BAWW55__.js";var r=n(),i=()=>[{title:`Đăng nhập - BWP Notebook`},{name:`robots`,content:`index, nofollow`}],a=e(function(){return(0,r.jsx)(t,{})});export{a as default,i as meta};

@@ -1,0 +1,1 @@
+import{M as e,s as t}from"./chunk-KS7C4IRE-CvwQ-9qi.js";import{t as n}from"./jsx-runtime-BAWW55__.js";var r=n(),i=e(function(){return(0,r.jsx)(t,{})}),a=()=>[{title:`Create Workspace`}];export{i as default,a as meta};

@@ -1,0 +1,1 @@
+import{t as e}from"./useId-CDMQqG47.js";function t(t){return e(t,`base-ui`)}export{t};
