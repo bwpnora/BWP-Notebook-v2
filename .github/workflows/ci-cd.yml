@@ -1,6 +1,6 @@
 # ==============================================================================
 # BWP-Notebook-v2 CI/CD Pipeline
-# Customized & Architecture by BWP Engineering Team (BWP Engineering Team)
+# Customized & Architecture by BWP Engineering Team
 # Base Platform: Plane CE v1.4.2 (Makeplane Inc., AGPL-3.0)
 # ==============================================================================
 
@@ -15,6 +15,18 @@ on:
     branches:
       - nora/main
       - main
+  workflow_dispatch:
+    inputs:
+      build_ghcr_image:
+        description: "Also build & push GHCR API image"
+        required: false
+        type: boolean
+        default: false
+      force_redeploy:
+        description: "Force redeploy current commit on server"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -32,6 +44,7 @@ jobs:
   lint-check:
     name: Lint, Typecheck and Validate
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -41,21 +54,30 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Validate Docker Compose Configurations
+      - name: Validate Docker Compose & Backend Python Syntax
         run: |
           pip install --no-cache-dir pyyaml
           python3 -c "
           import yaml
           for path in ['docker-compose.prod.yml']:
-              try:
-                  with open(path, 'r', encoding='utf-8') as f:
-                      yaml.safe_load(f)
-                  print(f'Valid YAML: {path}')
-              except Exception as e:
-                  print(f'Error reading {path}: {e}')
-                  exit(1)
+              with open(path, 'r', encoding='utf-8') as f:
+                  yaml.safe_load(f)
+              print(f'Valid YAML: {path}')
           "
           docker compose -f docker-compose.prod.yml config > /dev/null
+          python3 -m py_compile \
+            apps/api/plane/app/urls/workspace.py \
+            apps/api/plane/app/views/workspace/direct_member.py \
+            apps/api/plane/app/views/workspace/existing_member.py \
+            apps/api/plane/app/views/workspace/member.py \
+            apps/api/plane/app/views/workspace/invite.py \
+            apps/api/plane/bgtasks/workspace_invitation_task.py \
+            custom_backend/apps/api/plane/app/urls/workspace.py \
+            custom_backend/apps/api/plane/app/views/workspace/direct_member.py \
+            custom_backend/apps/api/plane/app/views/workspace/existing_member.py \
+            custom_backend/apps/api/plane/app/views/workspace/member.py \
+            custom_backend/apps/api/plane/app/views/workspace/invite.py \
+            custom_backend/apps/api/plane/bgtasks/workspace_invitation_task.py
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
@@ -72,11 +94,17 @@ jobs:
       - name: Run workspace lint checks
         run: pnpm check:lint
 
+      - name: Build @plane/types and typecheck web app
+        run: |
+          pnpm --filter=@plane/types run build
+          pnpm --filter=web run check:types
+
   docker:
-    name: Build & Push Production Images
+    name: Build & Push Production Images (Optional GHCR)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: lint-check
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/nora/main' || github.ref == 'refs/heads/main')
+    if: github.event_name == 'workflow_dispatch' && inputs.build_ghcr_image == true
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -114,26 +142,61 @@ jobs:
   deploy:
     name: Deploy to Debian Server (192.168.3.168)
     runs-on: self-hosted
+    timeout-minutes: 10
     needs: [lint-check]
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/nora/main' || github.ref == 'refs/heads/main')
+    if: (github.event_name == 'push' && (github.ref == 'refs/heads/nora/main' || github.ref == 'refs/heads/main')) || github.event_name == 'workflow_dispatch'
     steps:
-      - name: Deploy & Restart Stack
+      - name: Trigger Server Release Hook & Verify
         run: |
-          set -e
-          cd /home/bwpleon/bwp-notebook-v2
-          echo "Syncing latest code for ${{ github.ref_name }}..."
-          git fetch origin
-          git checkout ${{ github.ref_name }}
-          git reset --hard origin/${{ github.ref_name }}
-          git clean -fd custom_frontend/build/client/
-          echo "Running migrator if needed..."
-          docker compose -f docker-compose.prod.yml up -d migrator
-          echo "Recreating backend, web and proxy containers with updated volume mounts..."
-          docker compose -f docker-compose.prod.yml up -d --force-recreate web api worker beat-worker proxy
-          echo "Waiting for API service to stabilize..."
-          sleep 5
-          echo "Verifying DirectMemberCreateEndpoint route resolution in API container..."
-          docker compose -f docker-compose.prod.yml exec -T api python manage.py shell -c "from django.urls import resolve; match = resolve('/api/workspaces/it/members/direct-create/'); print('SUCCESS: Resolved direct-create to', match.func.view_class.__name__)"
-          echo "Stack status:"
-          docker compose -f docker-compose.prod.yml ps
+          set -euo pipefail
+          DEPLOY_ROOT="${HOME}/deploy"
+          PROJECT="bwp-notebook-v2"
+          PROJECT_DIR="${DEPLOY_ROOT}/${PROJECT}"
+          REPO_DIR="${HOME}/apps/${PROJECT}"
 
+          echo "Waiting for any in-progress deploy lock to finish..."
+          flock -w 300 "${PROJECT_DIR}/.lock" true
+
+          FORCE_FLAG=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force_redeploy }}" = "true" ]; then
+            FORCE_FLAG="--force"
+          fi
+
+          echo "Running server release hook (git-poll-deploy.sh ${PROJECT} ${FORCE_FLAG})..."
+          "${DEPLOY_ROOT}/bin/git-poll-deploy.sh" "${PROJECT}" ${FORCE_FLAG}
+
+          DEPLOYED_SHA="$(cat "${PROJECT_DIR}/.last-deployed-commit" 2>/dev/null || true)"
+          echo "Deployed commit on server: ${DEPLOYED_SHA}"
+          if [ -z "${DEPLOYED_SHA}" ]; then
+            echo "ERROR: .last-deployed-commit is missing or empty"
+            exit 1
+          fi
+
+          # Ensure deployed commit contains or matches this workflow's commit
+          if ! git -C "${REPO_DIR}" merge-base --is-ancestor "${{ github.sha }}" "${DEPLOYED_SHA}"; then
+            echo "ERROR: Deployed commit (${DEPLOYED_SHA}) does not contain ${{ github.sha }}"
+            exit 1
+          fi
+
+          echo "Verifying custom API routes inside running API container..."
+          docker compose -p "${PROJECT}" \
+            --env-file "${PROJECT_DIR}/.env" \
+            -f "${REPO_DIR}/docker-compose.prod.yml" \
+            -f "${PROJECT_DIR}/docker-compose.override.yml" \
+            exec -T api python manage.py shell -c "
+          from django.urls import resolve
+          for path in (
+              '/api/workspaces/it/members/direct-create/',
+              '/api/workspaces/it/members/available-users/',
+              '/api/workspaces/it/members/add-existing/',
+          ):
+              match = resolve(path)
+              print('SUCCESS:', path, '->', match.func.view_class.__name__)
+          "
+
+          echo "Stack status:"
+          docker compose -p "${PROJECT}" \
+            --env-file "${PROJECT_DIR}/.env" \
+            -f "${REPO_DIR}/docker-compose.prod.yml" \
+            -f "${PROJECT_DIR}/docker-compose.override.yml" \
+            ps

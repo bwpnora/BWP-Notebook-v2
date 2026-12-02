@@ -4,38 +4,51 @@
 # Repository: https://github.com/bwpnora/BWP-Notebook-v2
 # ==============================================================================
 
-set -e
+set -euo pipefail
 
-if [ -z "$1" ]; then
+if [ -z "${1:-}" ]; then
   echo "Usage: $0 <GITHUB_RUNNER_REGISTRATION_TOKEN>"
   echo "Get token from: https://github.com/bwpnora/BWP-Notebook-v2/settings/actions/runners/new?arch=x64&os=linux"
   exit 1
 fi
 
+if [ "$(id -u)" -eq 0 ]; then
+  echo "ERROR: Run this script as a non-root user with sudo/docker access (e.g. bwp), not root."
+  exit 1
+fi
+
 TOKEN="$1"
 RUNNER_DIR="$HOME/actions-runner"
-RUNNER_VERSION="2.322.0"
 REPO_URL="https://github.com/bwpnora/BWP-Notebook-v2"
+RUNNER_NAME="$(hostname)-${USER}"
 
 echo "=== 1. Checking prerequisites ==="
 sudo usermod -aG docker "$USER" || true
 mkdir -p "$RUNNER_DIR"
 cd "$RUNNER_DIR"
 
-echo "=== 2. Downloading GitHub Actions Runner v${RUNNER_VERSION} ==="
-if [ ! -f "actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz" ]; then
-  curl -o "actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz" -L "https://github.com/actions/runner/releases/download/v${RUNNER_VERSION}/actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz"
+echo "=== 2. Resolving latest GitHub Actions Runner release ==="
+RUNNER_VERSION="$(curl -sf https://api.github.com/repos/actions/runner/releases/latest | grep -oP '"tag_name":\s*"v\K[^"]+' || true)"
+if [ -z "$RUNNER_VERSION" ]; then
+  RUNNER_VERSION="2.331.0"
+fi
+echo "Using actions/runner v${RUNNER_VERSION}"
+
+TARBALL="actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz"
+if [ ! -f "$TARBALL" ]; then
+  curl -sfL -o "$TARBALL" "https://github.com/actions/runner/releases/download/v${RUNNER_VERSION}/${TARBALL}"
 fi
 
 echo "=== 3. Extracting runner package ==="
-tar xzf "./actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz"
+tar xzf "./${TARBALL}"
 
-echo "=== 4. Configuring runner ==="
-./config.sh --url "$REPO_URL" --token "$TOKEN" --unattended --replace
+echo "=== 4. Configuring runner (${RUNNER_NAME}) ==="
+./config.sh --url "$REPO_URL" --token "$TOKEN" --name "$RUNNER_NAME" --labels self-hosted,linux,x64 --unattended --replace
 
 echo "=== 5. Installing and starting systemd service ==="
+sudo ./svc.sh uninstall || true
 sudo ./svc.sh install "$USER"
 sudo ./svc.sh start
 sudo ./svc.sh status
 
-echo "=== SUCCESS: GitHub Actions Runner is installed, running and listening for jobs! ==="
+echo "=== SUCCESS: GitHub Actions Runner (${RUNNER_NAME}) is installed, running and listening for jobs! ==="
