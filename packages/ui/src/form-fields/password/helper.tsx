@@ -12,38 +12,44 @@ export interface StrengthInfo {
   activeFragments: number;
 }
 
+export type TPasswordStrengthMessages = Partial<Record<E_PASSWORD_STRENGTH, string>>;
+
 /**
  * Get strength information including message, color, and active fragments
  */
-export const getStrengthInfo = (strength: E_PASSWORD_STRENGTH): StrengthInfo => {
+export const getStrengthInfo = (
+  strength: E_PASSWORD_STRENGTH,
+  customMessages?: TPasswordStrengthMessages
+): StrengthInfo => {
+  const customMessage = customMessages?.[strength];
   switch (strength) {
     case E_PASSWORD_STRENGTH.EMPTY:
       return {
-        message: "Please enter your password",
+        message: customMessage ?? "Please enter your password",
         textColor: "text-primary",
         activeFragments: 0,
       };
     case E_PASSWORD_STRENGTH.LENGTH_NOT_VALID:
       return {
-        message: "Password is too short",
+        message: customMessage ?? "Password is too short",
         textColor: "text-danger-primary",
         activeFragments: 1,
       };
     case E_PASSWORD_STRENGTH.STRENGTH_NOT_VALID:
       return {
-        message: "Password is weak",
+        message: customMessage ?? "Password is weak",
         textColor: "text-orange-500",
         activeFragments: 2,
       };
     case E_PASSWORD_STRENGTH.STRENGTH_VALID:
       return {
-        message: "Password is strong",
+        message: customMessage ?? "Password is strong",
         textColor: "text-success-primary",
         activeFragments: 3,
       };
     default:
       return {
-        message: "Please enter your password",
+        message: customMessage ?? "Please enter your password",
         textColor: "text-primary",
         activeFragments: 0,
       };

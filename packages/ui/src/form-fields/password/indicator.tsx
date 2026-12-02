@@ -8,24 +8,32 @@ import { CircleCheck } from "lucide-react";
 import React from "react";
 import { E_PASSWORD_STRENGTH } from "@plane/constants";
 import { cn, getPasswordStrength, getPasswordCriteria } from "@plane/utils";
+import type { TPasswordStrengthMessages } from "./helper";
 import { getStrengthInfo, getFragmentColor } from "./helper";
+
+export type TPasswordStrengthLabels = {
+  strengthMessages?: TPasswordStrengthMessages;
+  criteriaLabels?: Partial<Record<string, string>>;
+};
 
 export interface PasswordStrengthIndicatorProps {
   password: string;
   showCriteria?: boolean;
   isFocused?: boolean;
+  labels?: TPasswordStrengthLabels;
 }
 
 export function PasswordStrengthIndicator({
   password,
   showCriteria = true,
   isFocused = false,
+  labels,
 }: PasswordStrengthIndicatorProps) {
   const strength = getPasswordStrength(password);
   const criteria = getPasswordCriteria(password);
-  const strengthInfo = getStrengthInfo(strength);
+  const strengthInfo = getStrengthInfo(strength, labels?.strengthMessages);
 
-  const isPasswordMeterVisible = isFocused ? true : strength === E_PASSWORD_STRENGTH.STRENGTH_VALID ? false : true;
+  const isPasswordMeterVisible = isFocused || strength !== E_PASSWORD_STRENGTH.STRENGTH_VALID;
 
   if ((!password && !showCriteria) || !isPasswordMeterVisible) {
     return null;
@@ -70,7 +78,7 @@ export function PasswordStrengthIndicator({
                   "text-primary": !criterion.isValid,
                 })}
               >
-                {criterion.label}
+                {labels?.criteriaLabels?.[criterion.key] ?? criterion.label}
               </span>
             </div>
           ))}
