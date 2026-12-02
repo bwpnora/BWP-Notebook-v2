@@ -25,6 +25,7 @@ import { AuthService } from "@/services/auth.service";
 import { AuthBanner } from "./auth-banner";
 import { FormContainer } from "./common/container";
 import { AuthFormHeader } from "./common/header";
+import { usePasswordStrengthLabels } from "./common/use-password-strength-labels";
 
 type TResetPasswordFormValues = {
   email: string;
@@ -62,6 +63,7 @@ export const ResetPasswordForm = observer(function ResetPasswordForm() {
   const [errorInfo, setErrorInfo] = useState<TAuthErrorInfo | undefined>(undefined);
   // plane hooks
   const { t } = useTranslation();
+  const passwordStrengthLabels = usePasswordStrengthLabels();
 
   const handleShowPassword = (key: keyof typeof showPassword) =>
     setShowPassword((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -76,11 +78,9 @@ export const ResetPasswordForm = observer(function ResetPasswordForm() {
 
   const isButtonDisabled = useMemo(
     () =>
-      !!resetFormData.password &&
-      getPasswordStrength(resetFormData.password) === E_PASSWORD_STRENGTH.STRENGTH_VALID &&
-      resetFormData.password === resetFormData.confirm_password
-        ? false
-        : true,
+      !resetFormData.password ||
+      getPasswordStrength(resetFormData.password) !== E_PASSWORD_STRENGTH.STRENGTH_VALID ||
+      resetFormData.password !== resetFormData.confirm_password,
     [resetFormData]
   );
 
@@ -99,7 +99,7 @@ export const ResetPasswordForm = observer(function ResetPasswordForm() {
 
   return (
     <FormContainer>
-      <AuthFormHeader title="Reset password" description="Create a new password." />
+      <AuthFormHeader title={t("auth.reset_password.title")} description={t("auth.reset_password.description")} />
 
       {errorInfo && errorInfo?.type === EErrorAlertType.BANNER_ALERT && (
         <AuthBanner message={errorInfo.message} handleBannerData={(value) => setErrorInfo(value)} />
@@ -145,6 +145,7 @@ export const ResetPasswordForm = observer(function ResetPasswordForm() {
               onFocus={() => setIsPasswordInputFocused(true)}
               onBlur={() => setIsPasswordInputFocused(false)}
               autoComplete="new-password"
+              // oxlint-disable-next-line jsx_a11y/no-autofocus
               autoFocus
             />
             {showPassword.password ? (
@@ -159,7 +160,11 @@ export const ResetPasswordForm = observer(function ResetPasswordForm() {
               />
             )}
           </div>
-          <PasswordStrengthIndicator password={resetFormData.password} isFocused={isPasswordInputFocused} />
+          <PasswordStrengthIndicator
+            password={resetFormData.password}
+            isFocused={isPasswordInputFocused}
+            labels={passwordStrengthLabels}
+          />
         </div>
         <div className="space-y-1">
           <label className="text-13 font-medium text-tertiary" htmlFor="confirm_password">

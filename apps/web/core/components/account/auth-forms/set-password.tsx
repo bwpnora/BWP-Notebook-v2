@@ -26,6 +26,7 @@ import { AuthService } from "@/services/auth.service";
 // local components
 import { FormContainer } from "./common/container";
 import { AuthFormHeader } from "./common/header";
+import { usePasswordStrengthLabels } from "./common/use-password-strength-labels";
 
 type TResetPasswordFormValues = {
   email: string;
@@ -61,6 +62,7 @@ export const SetPasswordForm = observer(function SetPasswordForm() {
   const [isRetryPasswordInputFocused, setIsRetryPasswordInputFocused] = useState(false);
   // plane hooks
   const { t } = useTranslation();
+  const passwordStrengthLabels = usePasswordStrengthLabels();
   // hooks
   const { data: user, handleSetPassword } = useUser();
 
@@ -77,11 +79,9 @@ export const SetPasswordForm = observer(function SetPasswordForm() {
 
   const isButtonDisabled = useMemo(
     () =>
-      !!passwordFormData.password &&
-      getPasswordStrength(passwordFormData.password) === E_PASSWORD_STRENGTH.STRENGTH_VALID &&
-      passwordFormData.password === passwordFormData.confirm_password
-        ? false
-        : true,
+      !passwordFormData.password ||
+      getPasswordStrength(passwordFormData.password) !== E_PASSWORD_STRENGTH.STRENGTH_VALID ||
+      passwordFormData.password !== passwordFormData.confirm_password,
     [passwordFormData]
   );
 
@@ -111,7 +111,7 @@ export const SetPasswordForm = observer(function SetPasswordForm() {
 
   return (
     <FormContainer>
-      <AuthFormHeader title="Set password" description="Create a new password." />
+      <AuthFormHeader title={t("auth.set_password.title")} description={t("auth.set_password.description")} />
       <form className="space-y-4" onSubmit={(e) => handleSubmit(e)}>
         <div className="space-y-1">
           <label className="text-13 font-medium text-tertiary" htmlFor="email">
@@ -148,6 +148,7 @@ export const SetPasswordForm = observer(function SetPasswordForm() {
               onFocus={() => setIsPasswordInputFocused(true)}
               onBlur={() => setIsPasswordInputFocused(false)}
               autoComplete="new-password"
+              // oxlint-disable-next-line jsx_a11y/no-autofocus
               autoFocus
             />
             {showPassword.password ? (
@@ -162,7 +163,11 @@ export const SetPasswordForm = observer(function SetPasswordForm() {
               />
             )}
           </div>
-          <PasswordStrengthIndicator password={passwordFormData.password} isFocused={isPasswordInputFocused} />
+          <PasswordStrengthIndicator
+            password={passwordFormData.password}
+            isFocused={isPasswordInputFocused}
+            labels={passwordStrengthLabels}
+          />
         </div>
         <div className="space-y-1">
           <label className="text-13 font-medium text-tertiary" htmlFor="confirm_password">

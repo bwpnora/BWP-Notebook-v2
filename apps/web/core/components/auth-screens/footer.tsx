@@ -4,41 +4,44 @@
  * See the LICENSE file for details.
  */
 
-import React from "react";
-import { AccentureLogo, DolbyLogo, SonyLogo, ZerodhaLogo } from "@plane/propel/icons";
-
-const BRAND_LOGOS: {
-  id: string;
-  icon: React.ReactNode;
-}[] = [
-  {
-    id: "zerodha",
-    icon: <ZerodhaLogo className="h-7 w-24 text-[#387ED1]" />,
-  },
-  {
-    id: "sony",
-    icon: <SonyLogo className="h-7 w-16 dark:text-on-color" />,
-  },
-  {
-    id: "dolby",
-    icon: <DolbyLogo className="h-7 w-16 dark:text-on-color" />,
-  },
-  {
-    id: "accenture",
-    icon: <AccentureLogo className="h-7 w-24 dark:text-on-color" />,
-  },
-];
+// assets
+import bwCollectionDark from "@/app/assets/brand/bw-premier-collection-dark.png?url";
+import bwCollectionLight from "@/app/assets/brand/bw-premier-collection-light.png?url";
+import bwpPremierDark from "@/app/assets/brand/bwp-premier-dark.png?url";
+import bwpPremierLight from "@/app/assets/brand/bwp-premier-light.png?url";
+import imperialDalatLogo from "@/app/assets/brand/imperial-dalat-logo.png?url";
 
 export function AuthFooter() {
   return (
-    <div className="flex flex-col items-center gap-6">
-      <span className="text-13 whitespace-nowrap text-tertiary">Join 10,000+ teams building with Plane</span>
-      <div className="flex w-full flex-wrap items-center justify-center gap-x-10 gap-y-4">
-        {BRAND_LOGOS.map((brand) => (
-          <div className="flex h-7 flex-1 items-center justify-center" key={brand.id}>
-            {brand.icon}
-          </div>
-        ))}
+    <div className="flex w-full flex-col items-center pt-6 pb-4">
+      <div className="flex w-full max-w-2xl flex-wrap items-center justify-center gap-x-8 gap-y-5 sm:gap-x-12">
+        <div className="flex items-center justify-center">
+          <img
+            src={bwCollectionLight}
+            alt="BW Premier Collection by Best Western"
+            className="block h-9 w-auto object-contain sm:h-10 dark:hidden"
+          />
+          <img
+            src={bwCollectionDark}
+            alt="BW Premier Collection by Best Western"
+            className="hidden h-9 w-auto object-contain sm:h-10 dark:block"
+          />
+        </div>
+        <div className="flex items-center justify-center">
+          <img
+            src={bwpPremierLight}
+            alt="Best Western Premier"
+            className="block h-8 w-auto object-contain sm:h-9 dark:hidden"
+          />
+          <img
+            src={bwpPremierDark}
+            alt="Best Western Premier"
+            className="hidden h-8 w-auto object-contain sm:h-9 dark:block"
+          />
+        </div>
+        <div className="flex items-center justify-center">
+          <img src={imperialDalatLogo} alt="Imperial Dalat" className="h-11 w-auto object-contain sm:h-12" />
+        </div>
       </div>
     </div>
   );

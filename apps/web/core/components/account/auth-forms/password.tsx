@@ -17,6 +17,7 @@ import { CloseIcon } from "@plane/propel/icons";
 import { Input, PasswordStrengthIndicator, Spinner } from "@plane/ui";
 import { getPasswordStrength } from "@plane/utils";
 // components
+import { usePasswordStrengthLabels } from "@/components/account/auth-forms/common/use-password-strength-labels";
 import { ForgotPasswordPopover } from "@/components/account/auth-forms/forgot-password-popover";
 // constants
 // helpers
@@ -50,6 +51,7 @@ export const AuthPasswordForm = observer(function AuthPasswordForm(props: Props)
   const { email, isSMTPConfigured, handleAuthStep, handleEmailClear, mode, nextPath } = props;
   // plane imports
   const { t } = useTranslation();
+  const passwordStrengthLabels = usePasswordStrengthLabels();
   // ref
   const formRef = useRef<HTMLFormElement>(null);
   // states
@@ -99,17 +101,19 @@ export const AuthPasswordForm = observer(function AuthPasswordForm(props: Props)
     ) : (
       passwordFormData.password.length > 0 &&
       getPasswordStrength(passwordFormData.password) != E_PASSWORD_STRENGTH.STRENGTH_VALID && (
-        <PasswordStrengthIndicator password={passwordFormData.password} isFocused={isPasswordInputFocused} />
+        <PasswordStrengthIndicator
+          password={passwordFormData.password}
+          isFocused={isPasswordInputFocused}
+          labels={passwordStrengthLabels}
+        />
       )
     );
 
   const isButtonDisabled = useMemo(
     () =>
-      !isSubmitting &&
-      !!passwordFormData.password &&
-      (mode === EAuthModes.SIGN_UP ? passwordFormData.password === passwordFormData.confirm_password : true)
-        ? false
-        : true,
+      isSubmitting ||
+      !passwordFormData.password ||
+      (mode === EAuthModes.SIGN_UP && passwordFormData.password !== passwordFormData.confirm_password),
     [isSubmitting, mode, passwordFormData.confirm_password, passwordFormData.password]
   );
 
@@ -214,6 +218,7 @@ export const AuthPasswordForm = observer(function AuthPasswordForm(props: Props)
               onFocus={() => setIsPasswordInputFocused(true)}
               onBlur={() => setIsPasswordInputFocused(false)}
               autoComplete="off"
+              // oxlint-disable-next-line jsx_a11y/no-autofocus
               autoFocus
             />
             <button
@@ -304,7 +309,7 @@ export const AuthPasswordForm = observer(function AuthPasswordForm(props: Props)
             </>
           ) : (
             <Button type="submit" variant="primary" className="w-full" size="xl" disabled={isButtonDisabled}>
-              {isSubmitting ? <Spinner height="20px" width="20px" /> : "Create account"}
+              {isSubmitting ? <Spinner height="20px" width="20px" /> : t("auth.common.create_account")}
             </Button>
           )}
         </div>
