@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-BAWW55__.js";import{t}from"./brand-logo-38nilpp3.js";var n=e();function r(){return(0,n.jsx)(`div`,{className:`flex items-center justify-center`,children:(0,n.jsx)(t,{className:`h-10 w-auto animate-pulse sm:h-12`})})}export{r as t};

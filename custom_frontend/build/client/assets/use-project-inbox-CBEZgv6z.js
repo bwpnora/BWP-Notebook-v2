@@ -1,0 +1,1 @@
+import{H as e,I as t}from"./chunk-KS7C4IRE-CvwQ-9qi.js";import{t as n}from"./store-context-DaDHt6jB.js";var r=e(t()),i=()=>{let e=(0,r.useContext)(n);if(e===void 0)throw Error(`useProjectInbox must be used within StoreProvider`);return e.projectInbox};export{i as t};

@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-BAWW55__.js";import{v as t}from"./dist-Bqaplyru.js";import{Q as n,R as r}from"./icons-DrNKxOpb.js";var i=e();function a(e){let{iconKey:a,className:o}=e,s=(()=>{switch(a){case`Lock`:return n;case`Globe2`:return r;default:return null}})();return s?(0,i.jsx)(s,{className:t(`h-3 w-3`,o)}):null}export{a as t};

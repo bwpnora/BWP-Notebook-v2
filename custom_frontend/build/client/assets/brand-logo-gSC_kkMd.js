@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-BAWW55__.js";import{v as t}from"./dist-9Dm--uXk.js";var n=`/assets/imperial-dalat-logo-B4yey3Bl.png`,r=`/assets/imperial-dalat-mark-ChMb58_I.png`,i=e();function a({variant:e=`full`,className:a,alt:o=`Imperial Dalat`}){return(0,i.jsx)(`img`,{src:e===`mark`?r:n,alt:o,className:t(`h-9 w-auto object-contain`,a)})}export{n,a as t};

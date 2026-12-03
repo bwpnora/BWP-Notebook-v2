@@ -1,1 +1,0 @@
-import{M as e}from"./chunk-KS7C4IRE-CvwQ-9qi.js";import{t}from"./jsx-runtime-BAWW55__.js";import{t as n}from"./mobxreact.esm-DWtW7Iuz.js";import{t as r}from"./not-authorized-view-DVKTVt2D.js";var i=t();function a(){return(0,i.jsx)(r,{section:`settings`,className:`h-auto`})}var o=e(n(a));export{o as default};

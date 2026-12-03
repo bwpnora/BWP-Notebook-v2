@@ -1,1 +1,0 @@
-import{H as e,I as t}from"./chunk-KS7C4IRE-CvwQ-9qi.js";import{wc as n}from"./dist-9Dm--uXk.js";import{t as r}from"./store-context-BBWCZUQF.js";var i=e(t()),a=(e=n.ISSUES)=>{let t=(0,i.useContext)(r);if(t===void 0)throw Error(`useIssueDetail must be used within StoreProvider`);return e===n.EPICS?t.issue.epicDetail:t.issue.issueDetail};export{a as t};

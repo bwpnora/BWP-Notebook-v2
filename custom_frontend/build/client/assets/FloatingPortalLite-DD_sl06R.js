@@ -1,0 +1,1 @@
+import{H as e}from"./chunk-KS7C4IRE-CvwQ-9qi.js";import{t}from"./react-dom-DKZexCcg.js";import{n}from"./FloatingPortal-Dav7j9KD.js";var r=e(t());function i(e){let t=n({root:e.root});return t&&r.createPortal(e.children,t)}export{i as t};

@@ -1,1 +1,0 @@
-import{H as e,I as t}from"./chunk-KS7C4IRE-CvwQ-9qi.js";import{t as n}from"./store-context-BBWCZUQF.js";var r=e(t()),i=()=>{let e=(0,r.useContext)(n);if(e===void 0)throw Error(`useAppTheme must be used within StoreProvider`);return e.theme};export{i as t};
