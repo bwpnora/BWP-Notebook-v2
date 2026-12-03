@@ -5,11 +5,11 @@
  */
 
 import React, { useState } from "react";
-
 import { useTheme } from "next-themes";
 import { ArrowRightLeft } from "lucide-react";
 import { Dialog, Transition } from "@headlessui/react";
-// ui
+// plane imports
+import { useTranslation } from "@plane/i18n";
 import { Button } from "@plane/propel/button";
 import { TOAST_TYPE, setToast } from "@plane/propel/toast";
 // hooks
@@ -23,6 +23,7 @@ type Props = {
 
 export function SwitchAccountModal(props: Props) {
   const { isOpen, onClose } = props;
+  const { t } = useTranslation();
   // states
   const [switchingAccount, setSwitchingAccount] = useState(false);
   // router
@@ -32,6 +33,8 @@ export function SwitchAccountModal(props: Props) {
 
   const { setTheme } = useTheme();
 
+  const accountIdentifier = userData?.email?.trim() || userData?.username?.trim() || userData?.display_name?.trim();
+
   const handleClose = () => {
     setSwitchingAccount(false);
     onClose();
@@ -40,20 +43,20 @@ export function SwitchAccountModal(props: Props) {
   const handleSwitchAccount = async () => {
     setSwitchingAccount(true);
 
-    await signOut()
-      .then(() => {
-        setTheme("system");
-        router.push("/");
-        handleClose();
-      })
-      .catch(() =>
-        setToast({
-          type: TOAST_TYPE.ERROR,
-          title: "Error!",
-          message: "Failed to sign out. Please try again.",
-        })
-      )
-      .finally(() => setSwitchingAccount(false));
+    try {
+      await signOut();
+      setTheme("system");
+      router.push("/");
+      handleClose();
+    } catch {
+      setToast({
+        type: TOAST_TYPE.ERROR,
+        title: t("onboarding.switch_account.sign_out_error_title"),
+        message: t("onboarding.switch_account.sign_out_error_message"),
+      });
+    } finally {
+      setSwitchingAccount(false);
+    }
   };
 
   return (
@@ -90,22 +93,26 @@ export function SwitchAccountModal(props: Props) {
                         <ArrowRightLeft className="h-5 w-5 text-accent-primary" aria-hidden="true" />
                       </div>
                     </div>
-                    <div className="flex flex-col gap-y-6 py-3">
+                    <div className="flex flex-col gap-y-4 py-3">
                       <Dialog.Title as="h3" className="text-20 leading-6 font-medium text-primary">
-                        Switch account
+                        {t("onboarding.switch_account.title")}
                       </Dialog.Title>
-                      {userData?.email && (
-                        <div className="text-14 font-regular text-secondary">
-                          If you have signed up via <span className="text-accent-primary">{userData.email}</span>{" "}
-                          un-intentionally, you can switch your account to a different one from here.
-                        </div>
-                      )}
+                      <div className="text-14 font-regular text-secondary">
+                        {accountIdentifier
+                          ? t("onboarding.switch_account.description_with_account", { account: accountIdentifier })
+                          : t("onboarding.switch_account.description_generic")}
+                      </div>
                     </div>
                   </div>
                 </div>
                 <div className="mb-2 flex items-center justify-end gap-3 p-4 sm:px-6">
+                  <Button variant="ghost" size="lg" onClick={handleClose} disabled={switchingAccount}>
+                    {t("onboarding.switch_account.cancel")}
+                  </Button>
                   <Button variant="secondary" size="lg" onClick={handleSwitchAccount} disabled={switchingAccount}>
-                    {switchingAccount ? "Switching..." : "Switch account"}
+                    {switchingAccount
+                      ? t("onboarding.switch_account.switching")
+                      : t("onboarding.switch_account.confirm")}
                   </Button>
                 </div>
               </Dialog.Panel>

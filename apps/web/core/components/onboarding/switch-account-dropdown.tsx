@@ -7,9 +7,9 @@
 import { useState } from "react";
 import { observer } from "mobx-react";
 import { Menu, Transition } from "@headlessui/react";
-// ui
-import { cn, getFileURL } from "@plane/utils";
-// helpers
+// plane imports
+import { useTranslation } from "@plane/i18n";
+import { cn, getFileURL, getOnboardingDisplayName, getUserAvatarInitial } from "@plane/utils";
 // hooks
 import { useUser } from "@/hooks/store/user";
 // components
@@ -21,33 +21,31 @@ type TSwitchAccountDropdownProps = {
 
 export const SwitchAccountDropdown = observer(function SwitchAccountDropdown(props: TSwitchAccountDropdownProps) {
   const { fullName } = props;
+  const { t } = useTranslation();
   // states
   const [showSwitchAccountModal, setShowSwitchAccountModal] = useState(false);
   // store hooks
   const { data: user } = useUser();
 
-  const displayName = user?.first_name
-    ? `${user?.first_name} ${user?.last_name ?? ""}`
-    : fullName && fullName.trim().length > 0
-      ? fullName
-      : user?.email;
+  const displayName = getOnboardingDisplayName(user, fullName);
+  const avatarInitial = getUserAvatarInitial(displayName, [fullName, user?.display_name, user?.username, user?.email]);
 
-  if (!displayName && !fullName) return null;
+  if (!displayName) return null;
 
   return (
     <>
       <SwitchAccountModal isOpen={showSwitchAccountModal} onClose={() => setShowSwitchAccountModal(false)} />
       <Menu as="div" className="relative">
         <Menu.Button className="z-10 flex items-center gap-x-2.5 rounded-lg bg-layer-1 px-2 py-1.5">
-          <div className="flex size-6 items-center justify-center rounded-full bg-success-primary text-13 font-semibold text-on-color capitalize">
+          <div className="flex size-6 items-center justify-center rounded-full bg-success-primary text-13 font-semibold text-on-color uppercase">
             {user?.avatar_url ? (
               <img
-                src={getFileURL(user?.avatar_url)}
-                alt={user?.display_name}
+                src={getFileURL(user.avatar_url)}
+                alt={displayName}
                 className="h-full w-full rounded-full object-cover"
               />
             ) : (
-              <>{fullName?.[0] ?? "R"}</>
+              <>{avatarInitial}</>
             )}
           </div>
           <span className="text-13 font-medium text-secondary">{displayName}</span>
@@ -65,13 +63,13 @@ export const SwitchAccountDropdown = observer(function SwitchAccountDropdown(pro
               as="button"
               type="button"
               className={({ active }) =>
-                cn("w-full rounded-sm px-1 py-1.5 text-left whitespace-nowrap text-danger-primary", {
+                cn("w-full rounded-sm px-2 py-1.5 text-left whitespace-nowrap text-danger-primary", {
                   "bg-layer-1": active,
                 })
               }
               onClick={() => setShowSwitchAccountModal(true)}
             >
-              Wrong e-mail address?
+              {t("onboarding.switch_account.wrong_account")}
             </Menu.Item>
           </Menu.Items>
         </Transition>

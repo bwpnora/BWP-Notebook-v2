@@ -15,7 +15,12 @@ import { TOAST_TYPE, setPromiseToast, setToast } from "@plane/propel/toast";
 import { EFileAssetType } from "@plane/types";
 import type { IUser, TUserProfile } from "@plane/types";
 import { Input } from "@plane/ui";
-import { getFileURL } from "@plane/utils";
+import {
+  createDisplayNameValidator,
+  createPersonNameValidator,
+  getFileURL,
+  getProfileHeaderSubtitle,
+} from "@plane/utils";
 // components
 import { DeactivateAccountModal } from "@/components/account/deactivate-account-modal";
 import { ImagePickerPopover } from "@/components/core/image-picker-popover";
@@ -28,8 +33,7 @@ import { handleCoverImageChange } from "@/helpers/cover-image.helper";
 // hooks
 import { useInstance } from "@/hooks/store/use-instance";
 import { useUser, useUserProfile } from "@/hooks/store/user";
-// utils
-import { validatePersonName, validateDisplayName } from "@plane/utils";
+import { useProfileValidationMessages } from "@/hooks/use-profile-validation-messages";
 
 type TUserProfileForm = {
   avatar_url: string;
@@ -39,6 +43,7 @@ type TUserProfileForm = {
   first_name: string;
   last_name: string;
   display_name: string;
+  username: string;
   email: string;
   role: string;
   language: string;
@@ -59,6 +64,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
   const [isChangeEmailModalOpen, setIsChangeEmailModalOpen] = useState(false);
   // language support
   const { t } = useTranslation();
+  const { personNameMessages, displayNameMessages } = useProfileValidationMessages();
   // form info
   const {
     handleSubmit,
@@ -74,15 +80,28 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
       first_name: user.first_name || "",
       last_name: user.last_name || "",
       display_name: user.display_name || "",
+      username: user.username || "",
       email: user.email || "",
       role: profile.role || "Product / Project Manager",
-      language: profile.language || "en",
-      user_timezone: user.user_timezone || "Asia/Kolkata",
+      language: profile.language || "vi-VN",
+      user_timezone: user.user_timezone || "Asia/Ho_Chi_Minh",
     },
   });
   // derived values
   const userAvatar = watch("avatar_url");
   const userCover = watch("cover_image_url");
+  const watchedFirstName = watch("first_name");
+  const watchedLastName = watch("last_name");
+  const watchedDisplayName = watch("display_name");
+  const watchedEmail = watch("email");
+
+  const headerDisplayName =
+    [watchedFirstName?.trim(), watchedLastName?.trim()].filter(Boolean).join(" ") ||
+    watchedDisplayName?.trim() ||
+    user.username ||
+    "";
+  const headerSubtitle = getProfileHeaderSubtitle({ email: watchedEmail, username: user.username });
+
   // store hooks
   const { data: currentUser, updateCurrentUser } = useUser();
   const { updateUserProfile } = useUserProfile();
@@ -92,37 +111,34 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
 
   const handleProfilePictureDelete = async (url: string | null | undefined) => {
     if (!url) return;
-    await updateCurrentUser({
-      avatar_url: "",
-    })
-      .then(() => {
-        setToast({
-          type: TOAST_TYPE.SUCCESS,
-          title: "Success!",
-          message: "Profile picture deleted successfully.",
-        });
-        setValue("avatar_url", "");
-        return;
-      })
-      .catch(() => {
-        setToast({
-          type: TOAST_TYPE.ERROR,
-          title: "Error!",
-          message: "There was some error in deleting your profile picture. Please try again.",
-        });
-      })
-      .finally(() => {
-        setIsImageUploadModalOpen(false);
+    try {
+      await updateCurrentUser({
+        avatar_url: "",
       });
+      setToast({
+        type: TOAST_TYPE.SUCCESS,
+        title: t("account_settings.profile.toasts.update_success_title"),
+        message: t("account_settings.profile.toasts.avatar_delete_success_message"),
+      });
+      setValue("avatar_url", "");
+    } catch {
+      setToast({
+        type: TOAST_TYPE.ERROR,
+        title: t("account_settings.profile.toasts.update_error_title"),
+        message: t("account_settings.profile.toasts.avatar_delete_error_message"),
+      });
+    } finally {
+      setIsImageUploadModalOpen(false);
+    }
   };
 
   const onSubmit = async (formData: TUserProfileForm) => {
     setIsLoading(true);
     const userPayload: Partial<IUser> = {
-      first_name: formData.first_name,
-      last_name: formData.last_name,
+      first_name: formData.first_name.trim(),
+      last_name: formData.last_name?.trim() ?? "",
       avatar_url: formData.avatar_url,
-      display_name: formData?.display_name,
+      display_name: formData.display_name.trim(),
     };
 
     try {
@@ -140,7 +156,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
       setToast({
         type: TOAST_TYPE.ERROR,
         title: t("toast.error"),
-        message: error instanceof Error ? error.message : "Failed to process cover image",
+        message: error instanceof Error ? error.message : t("account_settings.profile.toasts.cover_image_error"),
       });
       setIsLoading(false);
       return;
@@ -176,14 +192,14 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
       .finally(() => setIsLoading(false));
 
     setPromiseToast(updatePromise, {
-      loading: "Updating...",
+      loading: t("account_settings.profile.toasts.updating"),
       success: {
-        title: "Success!",
-        message: () => `Profile updated successfully.`,
+        title: t("account_settings.profile.toasts.update_success_title"),
+        message: () => t("account_settings.profile.toasts.update_success_message"),
       },
       error: {
-        title: "Error!",
-        message: () => `There was some error in updating your profile. Please try again.`,
+        title: t("account_settings.profile.toasts.update_error_title"),
+        message: () => t("account_settings.profile.toasts.update_error_message"),
       },
     });
   };
@@ -202,7 +218,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
             handleRemove={async () => await handleProfilePictureDelete(currentUser?.avatar_url)}
             onSuccess={(url) => {
               onChange(url);
-              handleSubmit(onSubmit)();
+              void handleSubmit(onSubmit)();
               setIsImageUploadModalOpen(false);
             }}
             value={value && value.trim() !== "" ? value : null}
@@ -215,7 +231,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
             <CoverImage
               src={userCover}
               className="h-44 w-full rounded-lg"
-              alt={currentUser?.first_name ?? "Cover image"}
+              alt={currentUser?.first_name || t("account_settings.profile.form.cover_image_alt")}
             />
             <div className="absolute -bottom-6 left-6 flex items-end justify-between">
               <div className="flex gap-3">
@@ -230,9 +246,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                         <img
                           src={getFileURL(userAvatar)}
                           className="absolute top-0 left-0 h-full w-full rounded-lg object-cover"
-                          onClick={() => setIsImageUploadModalOpen(true)}
-                          alt={currentUser?.display_name}
-                          role="button"
+                          alt={currentUser?.display_name || headerDisplayName}
                         />
                       </div>
                     )}
@@ -259,24 +273,24 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
           <div className="item-center mt-6 flex justify-between">
             <div className="flex flex-col">
               <div className="item-center flex text-16 font-medium text-secondary">
-                <span>{`${watch("first_name")} ${watch("last_name")}`}</span>
+                <span>{headerDisplayName}</span>
               </div>
-              <span className="text-13 tracking-tight text-tertiary">{watch("email")}</span>
+              {headerSubtitle && <span className="text-13 tracking-tight text-tertiary">{headerSubtitle}</span>}
             </div>
           </div>
           <div className="flex flex-col gap-2">
             <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
               <div className="flex flex-col gap-1">
-                <h4 className="text-13 font-medium text-secondary">
+                <label htmlFor="first_name" className="text-13 font-medium text-secondary">
                   {t("first_name")}&nbsp;
                   <span className="text-danger-primary">*</span>
-                </h4>
+                </label>
                 <Controller
                   control={control}
                   name="first_name"
                   rules={{
-                    required: "Please enter first name",
-                    validate: validatePersonName,
+                    required: personNameMessages.required,
+                    validate: createPersonNameValidator({ required: true, messages: personNameMessages }),
                   }}
                   render={({ field: { value, onChange, ref } }) => (
                     <Input
@@ -287,22 +301,24 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                       onChange={onChange}
                       ref={ref}
                       hasError={Boolean(errors.first_name)}
-                      placeholder="Enter your first name"
+                      placeholder={t("account_settings.profile.form.first_name.placeholder")}
                       className={`w-full rounded-md ${errors.first_name ? "border-danger-strong" : ""}`}
                       maxLength={50}
-                      autoComplete="on"
+                      autoComplete="given-name"
                     />
                   )}
                 />
                 {errors.first_name && <span className="text-11 text-danger-primary">{errors.first_name.message}</span>}
               </div>
               <div className="flex flex-col gap-1">
-                <h4 className="text-13 font-medium text-secondary">{t("last_name")}</h4>
+                <label htmlFor="last_name" className="text-13 font-medium text-secondary">
+                  {t("last_name")}
+                </label>
                 <Controller
                   control={control}
                   name="last_name"
                   rules={{
-                    validate: validatePersonName,
+                    validate: createPersonNameValidator({ required: false, messages: personNameMessages }),
                   }}
                   render={({ field: { value, onChange, ref } }) => (
                     <Input
@@ -313,26 +329,26 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                       onChange={onChange}
                       ref={ref}
                       hasError={Boolean(errors.last_name)}
-                      placeholder="Enter your last name"
-                      className="w-full rounded-md"
+                      placeholder={t("account_settings.profile.form.last_name.placeholder")}
+                      className={`w-full rounded-md ${errors.last_name ? "border-danger-strong" : ""}`}
                       maxLength={50}
-                      autoComplete="on"
+                      autoComplete="family-name"
                     />
                   )}
                 />
                 {errors.last_name && <span className="text-11 text-danger-primary">{errors.last_name.message}</span>}
               </div>
               <div className="flex flex-col gap-1">
-                <h4 className="text-13 font-medium text-secondary">
+                <label htmlFor="display_name" className="text-13 font-medium text-secondary">
                   {t("display_name")}&nbsp;
                   <span className="text-danger-primary">*</span>
-                </h4>
+                </label>
                 <Controller
                   control={control}
                   name="display_name"
                   rules={{
-                    required: "Display name is required.",
-                    validate: validateDisplayName,
+                    required: displayNameMessages.required,
+                    validate: createDisplayNameValidator({ required: true, messages: displayNameMessages }),
                   }}
                   render={({ field: { value, onChange, ref } }) => (
                     <Input
@@ -343,8 +359,8 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                       onChange={onChange}
                       ref={ref}
                       hasError={Boolean(errors?.display_name)}
-                      placeholder="Enter your display name"
-                      className={`w-full ${errors?.display_name ? "border-danger-strong" : ""}`}
+                      placeholder={t("account_settings.profile.form.display_name.placeholder")}
+                      className={`w-full rounded-md ${errors?.display_name ? "border-danger-strong" : ""}`}
                       maxLength={50}
                     />
                   )}
@@ -354,16 +370,34 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                 )}
               </div>
               <div className="flex flex-col gap-1">
-                <h4 className="text-13 font-medium text-secondary">
-                  {t("auth.common.email.label")}&nbsp;
-                  <span className="text-danger-primary">*</span>
-                </h4>
+                <label htmlFor="username" className="text-13 font-medium text-secondary">
+                  {t("account_settings.profile.form.username.label")}
+                </label>
+                <Controller
+                  control={control}
+                  name="username"
+                  render={({ field: { value, ref } }) => (
+                    <Input
+                      id="username"
+                      name="username"
+                      type="text"
+                      value={value}
+                      ref={ref}
+                      placeholder={t("account_settings.profile.form.username.placeholder")}
+                      className="w-full cursor-not-allowed rounded-md !bg-surface-2"
+                      autoComplete="username"
+                      disabled
+                    />
+                  )}
+                />
+              </div>
+              <div className="flex flex-col gap-1">
+                <label htmlFor="email" className="text-13 font-medium text-secondary">
+                  {t("account_settings.profile.form.email.label")}
+                </label>
                 <Controller
                   control={control}
                   name="email"
-                  rules={{
-                    required: "Email is required.",
-                  }}
                   render={({ field: { value, ref } }) => (
                     <Input
                       id="email"
@@ -371,12 +405,9 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                       type="email"
                       value={value}
                       ref={ref}
-                      hasError={Boolean(errors.email)}
-                      placeholder="Enter your email"
-                      className={`w-full cursor-not-allowed rounded-md !bg-surface-2 ${
-                        errors.email ? "border-danger-strong" : ""
-                      }`}
-                      autoComplete="on"
+                      placeholder={t("account_settings.profile.form.email.placeholder")}
+                      className="w-full cursor-not-allowed rounded-md !bg-surface-2"
+                      autoComplete="email"
                       disabled
                     />
                   )}

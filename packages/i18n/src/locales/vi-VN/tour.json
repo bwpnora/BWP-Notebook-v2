@@ -188,8 +188,158 @@
       "more_integrations": "Duyệt thêm tích hợp"
     },
     "switch_to_plane_section": {
-      "title": "Khám phá lý do các nhóm chuyển sang Plane",
-      "description": "So sánh Plane với các công cụ bạn sử dụng hôm nay và xem sự khác biệt."
+      "title": "Khám phá lý do các nhóm chuyển sang BWP Notebook",
+      "description": "So sánh BWP Notebook với các công cụ bạn sử dụng hôm nay và xem sự khác biệt."
+    }
+  },
+  "onboarding": {
+    "page_title": "Thiết lập tài khoản - BWP Notebook",
+    "toasts": {
+      "finish_error_title": "Thất bại",
+      "finish_error_message": "Không thể hoàn tất thiết lập tài khoản. Vui lòng thử lại sau."
+    },
+    "switch_account": {
+      "wrong_account": "Đổi tài khoản?",
+      "title": "Chuyển tài khoản",
+      "description_with_account": "Nếu bạn đăng nhập nhầm bằng tài khoản {account}, bạn có thể đăng xuất và chuyển sang tài khoản khác tại đây.",
+      "description_generic": "Bạn có thể đăng xuất và chuyển sang tài khoản khác tại đây.",
+      "confirm": "Chuyển tài khoản",
+      "switching": "Đang chuyển...",
+      "cancel": "Hủy",
+      "sign_out_error_title": "Lỗi!",
+      "sign_out_error_message": "Không thể đăng xuất. Vui lòng thử lại."
+    },
+    "profile": {
+      "title": "Hoàn thiện hồ sơ của bạn",
+      "description": "Thông tin này sẽ hiển thị với đồng nghiệp trên BWP Notebook.",
+      "upload_image": "Tải ảnh đại diện",
+      "change_image": "Đổi ảnh đại diện",
+      "name_label": "Họ và tên",
+      "name_placeholder": "Nhập họ và tên của bạn",
+      "continue": "Tiếp tục",
+      "finish": "Hoàn tất & bắt đầu",
+      "update_error_title": "Lỗi",
+      "update_error_message": "Không thể cập nhật thông tin hồ sơ. Vui lòng thử lại."
+    },
+    "password": {
+      "toggle_title": "Đặt mật khẩu",
+      "optional": "(Không bắt buộc)",
+      "password_placeholder": "Nhập mật khẩu mới",
+      "confirm_label": "Xác nhận mật khẩu",
+      "confirm_placeholder": "Nhập lại mật khẩu",
+      "mismatch": "Mật khẩu xác nhận không khớp",
+      "match": "✓ Mật khẩu khớp"
+    },
+    "consent": {
+      "marketing_label": "Tôi đồng ý nhận thông báo và cập nhật từ BWP Notebook"
+    },
+    "role": {
+      "title": "Vai trò của bạn là gì?",
+      "description": "Giúp chúng tôi thiết lập BWP Notebook phù hợp với cách bạn làm việc.",
+      "select_one": "Chọn một mục",
+      "required": "Vui lòng chọn vai trò của bạn",
+      "continue": "Tiếp tục",
+      "skip": "Bỏ qua",
+      "toast_success_title": "Thành công",
+      "toast_success_message": "Đã hoàn tất thiết lập hồ sơ!",
+      "toast_error_title": "Lỗi",
+      "toast_error_message": "Thiết lập hồ sơ thất bại. Vui lòng thử lại.",
+      "options": {
+        "product-manager": "Quản lý sản phẩm / Dự án",
+        "engineering-manager": "Quản lý kỹ thuật",
+        "designer": "Thiết kế",
+        "developer": "Kỹ sư / Lập trình viên",
+        "founder-executive": "Ban lãnh đạo / Điều hành",
+        "operations-manager": "Quản lý vận hành",
+        "others": "Khác"
+      }
+    },
+    "usecase": {
+      "title": "Bạn sử dụng BWP Notebook cho mục đích gì?",
+      "description": "Cho chúng tôi biết mục tiêu làm việc của bạn và đội ngũ.",
+      "select_multiple": "Chọn một hoặc nhiều mục",
+      "required": "Vui lòng chọn ít nhất một mục",
+      "continue": "Tiếp tục",
+      "skip": "Bỏ qua",
+      "options": {
+        "plan_roadmaps": "Lập kế hoạch và theo dõi lộ trình công việc",
+        "manage_sprints": "Quản lý chu kỳ và tiến độ thực hiện",
+        "cross_functional": "Phối hợp công việc liên phòng ban",
+        "replace_tool": "Thay thế công cụ quản lý hiện tại",
+        "exploring": "Đang tìm hiểu trải nghiệm"
+      }
+    },
+    "workspace": {
+      "create": {
+        "title": "Tạo đơn vị làm việc",
+        "description": "Quản lý tập trung mọi công việc tại một nơi.",
+        "name_placeholder": "Nhập tên đơn vị",
+        "disabled_message": "Hiện bạn chưa có lời mời tham gia đơn vị nào và quản trị viên hệ thống đã giới hạn quyền tạo đơn vị mới. Vui lòng liên hệ quản trị viên để được thêm vào đơn vị, sau đó quay lại màn hình này.",
+        "join_existing": "Tham gia đơn vị hiện có",
+        "just_myself": "Chỉ mình tôi"
+      },
+      "join": {
+        "title": "Tham gia lời mời hoặc tạo đơn vị mới",
+        "description": "Quản lý tập trung mọi công việc tại một nơi.",
+        "continue": "Tiếp tục",
+        "create_new": "Tạo đơn vị mới",
+        "empty": "Chưa có lời mời nào"
+      }
+    },
+    "team": {
+      "title": "Mời đồng nghiệp tham gia",
+      "description": "Làm việc trên BWP Notebook hiệu quả nhất khi có đầy đủ đội ngũ. Mời đồng nghiệp cùng tham gia ngay.",
+      "email_column": "Email",
+      "role_column": "Vai trò",
+      "email_placeholder": "ten.nhanvien@imperialdalat.com",
+      "invalid_email_short": "Email không hợp lệ",
+      "invalid_email": "Địa chỉ email chưa đúng định dạng.",
+      "add_another": "Thêm thành viên khác",
+      "continue": "Tiếp tục",
+      "do_later": "Để sau",
+      "toast_success_title": "Thành công!",
+      "toast_success_message": "Đã gửi lời mời thành công.",
+      "toast_error_title": "Lỗi!",
+      "toast_error_message": "Không thể gửi lời mời. Vui lòng thử lại."
+    },
+    "tour": {
+      "welcome_title": "Chào mừng đến với BWP Notebook, {name}",
+      "welcome_title_anonymous": "Chào mừng đến với BWP Notebook",
+      "welcome_description": "Rất vui được đồng hành cùng bạn trên BWP Notebook. Bạn có thể quản lý công việc và phòng ban một cách dễ dàng ngay từ bây giờ.",
+      "take_tour": "Xem hướng dẫn nhanh",
+      "skip_tour": "Không cần, tôi sẽ tự khám phá",
+      "sidebar_heading_line1": "Bắt đầu ngay!",
+      "sidebar_heading_line2": "Khai thác tối đa BWP Notebook.",
+      "back": "Quay lại",
+      "next": "Tiếp theo",
+      "create_first_project": "Tạo phòng ban đầu tiên",
+      "steps": {
+        "work_items": {
+          "sidebar": "Công việc",
+          "title": "Lập kế hoạch với Công việc",
+          "description": "Công việc là đơn vị cốt lõi của BWP Notebook. Hầu hết các tính năng đều gắn liền với công việc và các thuộc tính chi tiết của nó."
+        },
+        "cycles": {
+          "sidebar": "Chu kỳ",
+          "title": "Tăng tốc với Chu kỳ",
+          "description": "Chu kỳ giúp bạn và đội ngũ theo sát tiến độ theo từng giai đoạn, tương tự như các đợt sprint công việc."
+        },
+        "modules": {
+          "sidebar": "Mô-đun",
+          "title": "Chia nhỏ thành Mô-đun",
+          "description": "Mô-đun giúp gom nhóm các hạng mục lớn thành từng phần rõ ràng để tổ chức và theo dõi dễ dàng hơn."
+        },
+        "views": {
+          "sidebar": "Chế độ xem",
+          "title": "Chế độ xem tùy chỉnh",
+          "description": "Tạo bộ lọc riêng để chỉ hiển thị những công việc quan trọng nhất với bạn. Lưu và chia sẻ nhanh chỉ với vài thao tác."
+        },
+        "pages": {
+          "sidebar": "Trang tài liệu",
+          "title": "Ghi chú với Trang tài liệu",
+          "description": "Sử dụng Trang tài liệu để ghi chép nhanh biên bản họp, quy trình hoặc kế hoạch ngay đầu ngày làm việc."
+        }
+      }
     }
   }
 }

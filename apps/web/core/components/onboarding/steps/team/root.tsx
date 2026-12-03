@@ -66,18 +66,6 @@ type InviteMemberFormProps = {
 const workspaceService = new WorkspaceService();
 const emailRegex = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
 
-const placeholderEmails = [
-  "charlie.taylor@frstflt.com",
-  "octave.chanute@frstflt.com",
-  "george.spratt@frstflt.com",
-  "frank.coffyn@frstflt.com",
-  "amos.root@frstflt.com",
-  "edward.deeds@frstflt.com",
-  "charles.m.manly@frstflt.com",
-  "glenn.curtiss@frstflt.com",
-  "thomas.selfridge@frstflt.com",
-  "albert.zahm@frstflt.com",
-];
 const InviteMemberInput = observer(function InviteMemberInput(props: InviteMemberFormProps) {
   const {
     control,
@@ -102,11 +90,7 @@ const InviteMemberInput = observer(function InviteMemberInput(props: InviteMembe
   const emailOnChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.value === "") {
       const validEmail = fields.map((_, i) => emailRegex.test(getValues(`emails.${i}.email`))).includes(true);
-      if (validEmail) {
-        setIsInvitationDisabled(false);
-      } else {
-        setIsInvitationDisabled(true);
-      }
+      setIsInvitationDisabled(!validEmail);
 
       if (getValues(`emails.${index}.role_active`)) {
         setValue(`emails.${index}.role_active`, false);
@@ -145,7 +129,7 @@ const InviteMemberInput = observer(function InviteMemberInput(props: InviteMembe
             rules={{
               pattern: {
                 value: emailRegex,
-                message: "Invalid Email ID",
+                message: t("onboarding.team.invalid_email_short"),
               },
             }}
             render={({ field: { value, onChange, ref } }) => (
@@ -160,7 +144,7 @@ const InviteMemberInput = observer(function InviteMemberInput(props: InviteMembe
                 }}
                 ref={ref}
                 hasError={Boolean(errors.emails?.[index]?.email)}
-                placeholder={placeholderEmails[index % placeholderEmails.length]}
+                placeholder={t("onboarding.team.email_placeholder")}
                 className="w-full border-strong text-11 placeholder:text-placeholder sm:text-13"
                 autoComplete="off"
               />
@@ -209,11 +193,11 @@ const InviteMemberInput = observer(function InviteMemberInput(props: InviteMembe
                     style={styles.popper}
                     {...attributes.popper}
                   >
-                    {Object.entries(ROLE_DETAILS).map(([key, value]) => (
+                    {Object.entries(ROLE_DETAILS).map(([roleKey, roleDetail]) => (
                       <Listbox.Option
                         as="div"
-                        key={key}
-                        value={parseInt(key)}
+                        key={roleKey}
+                        value={parseInt(roleKey, 10)}
                         className={({ active, selected }) =>
                           `cursor-pointer truncate rounded-sm px-1 py-1.5 select-none ${
                             active || selected ? "bg-onboarding-background-400/40" : ""
@@ -223,8 +207,8 @@ const InviteMemberInput = observer(function InviteMemberInput(props: InviteMembe
                         {({ selected }) => (
                           <div className="flex items-center gap-2 p-1 text-wrap">
                             <div className="flex flex-col">
-                              <div className="text-13 font-medium">{t(value.i18n_title)}</div>
-                              <div className="flex text-11 text-tertiary">{t(value.i18n_description)}</div>
+                              <div className="text-13 font-medium">{t(roleDetail.i18n_title)}</div>
+                              <div className="flex text-11 text-tertiary">{t(roleDetail.i18n_description)}</div>
                             </div>
                             {selected && <CheckIcon className="h-4 w-4 shrink-0" />}
                           </div>
@@ -249,8 +233,7 @@ const InviteMemberInput = observer(function InviteMemberInput(props: InviteMembe
       </div>
       {email && !emailRegex.test(email) && (
         <div className="mx-8 my-1">
-          <span className="text-13">🤥</span>{" "}
-          <span className="mt-1 text-11 text-danger-primary">That doesn{"'"}t look like an email address.</span>
+          <span className="mt-1 text-11 text-danger-primary">{t("onboarding.team.invalid_email")}</span>
         </div>
       )}
     </div>
@@ -259,6 +242,7 @@ const InviteMemberInput = observer(function InviteMemberInput(props: InviteMembe
 
 export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
   const { handleStepChange } = props;
+  const { t } = useTranslation();
 
   const [isInvitationDisabled, setIsInvitationDisabled] = useState(true);
 
@@ -287,31 +271,30 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
   const onSubmit = async (formData: FormValues) => {
     if (!workspace) return;
 
-    let payload = { ...formData };
-    payload = { emails: payload.emails.filter((email) => email.email !== "") };
+    const emailsPayload = formData.emails
+      .filter((entry) => entry.email !== "")
+      .map((entry) => ({
+        email: entry.email,
+        role: entry.role,
+      }));
 
-    await workspaceService
-      .inviteWorkspace(workspace.slug, {
-        emails: payload.emails.map((email) => ({
-          email: email.email,
-          role: email.role,
-        })),
-      })
-      .then(async () => {
-        setToast({
-          type: TOAST_TYPE.SUCCESS,
-          title: "Success!",
-          message: "Invitations sent successfully.",
-        });
-        await nextStep();
-      })
-      .catch((err) => {
-        setToast({
-          type: TOAST_TYPE.ERROR,
-          title: "Error!",
-          message: err?.error,
-        });
+    try {
+      await workspaceService.inviteWorkspace(workspace.slug, {
+        emails: emailsPayload,
       });
+      setToast({
+        type: TOAST_TYPE.SUCCESS,
+        title: t("onboarding.team.toast_success_title"),
+        message: t("onboarding.team.toast_success_message"),
+      });
+      await nextStep();
+    } catch (err: any) {
+      setToast({
+        type: TOAST_TYPE.ERROR,
+        title: t("onboarding.team.toast_error_title"),
+        message: err?.error || t("onboarding.team.toast_error_message"),
+      });
+    }
   };
 
   const appendField = () => {
@@ -341,14 +324,11 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
         if (e.code === "Enter") e.preventDefault();
       }}
     >
-      <CommonOnboardingHeader
-        title="Invite your teammates"
-        description="Work in plane happens best with your team. Invite them now to use Plane to its potential."
-      />
+      <CommonOnboardingHeader title={t("onboarding.team.title")} description={t("onboarding.team.description")} />
       <div className="w-full py-4 text-13">
         <div className="group relative mx-8 grid grid-cols-10 gap-4 py-2">
-          <div className="col-span-6 px-1 text-13 font-medium text-secondary">Email</div>
-          <div className="col-span-4 px-1 text-13 font-medium text-secondary">Role</div>
+          <div className="col-span-6 px-1 text-13 font-medium text-secondary">{t("onboarding.team.email_column")}</div>
+          <div className="col-span-4 px-1 text-13 font-medium text-secondary">{t("onboarding.team.role_column")}</div>
         </div>
         <div className="mb-3 space-y-3 sm:space-y-4">
           {fields.map((field, index) => (
@@ -374,7 +354,7 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
           onClick={appendField}
         >
           <PlusIcon className="h-4 w-4" strokeWidth={2} />
-          Add another
+          {t("onboarding.team.add_another")}
         </button>
       </div>
       <div className="mx-auto flex w-full flex-col items-center justify-center gap-4 px-8 sm:px-2">
@@ -385,10 +365,10 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
           className="w-full"
           disabled={isInvitationDisabled || !isValid || isSubmitting}
         >
-          {isSubmitting ? <Spinner height="20px" width="20px" /> : "Continue"}
+          {isSubmitting ? <Spinner height="20px" width="20px" /> : t("onboarding.team.continue")}
         </Button>
-        <Button variant="ghost" size="xl" className="w-full" onClick={nextStep}>
-          I’ll do it later
+        <Button variant="ghost" type="button" size="xl" className="w-full" onClick={nextStep}>
+          {t("onboarding.team.do_later")}
         </Button>
       </div>
     </form>

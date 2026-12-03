@@ -37,6 +37,51 @@
         "states": {
           "sending": "Sending"
         }
+      },
+      "form": {
+        "first_name": {
+          "placeholder": "Enter your first name"
+        },
+        "last_name": {
+          "placeholder": "Enter your last name (optional)"
+        },
+        "display_name": {
+          "placeholder": "Enter your display name"
+        },
+        "username": {
+          "label": "Username",
+          "placeholder": "Not set"
+        },
+        "email": {
+          "label": "Email",
+          "placeholder": "No email set"
+        },
+        "cover_image_alt": "Cover image"
+      },
+      "validation": {
+        "person_name": {
+          "required": "Please enter your name",
+          "max_length": "Name must be 50 characters or less",
+          "injection_chars": "Names cannot contain special characters like < > ' \" { } [ ] * ^ ! # %",
+          "invalid_chars": "Names can only contain letters, spaces, hyphens, and apostrophes"
+        },
+        "display_name": {
+          "required": "Display name is required",
+          "max_length": "Display name must be 50 characters or less",
+          "injection_chars": "Display name cannot contain special characters like < > ' \" { } [ ] * ^ ! # %",
+          "invalid_chars": "Display name can only contain letters, numbers, spaces, periods, hyphens, and underscores",
+          "alphanumeric_required": "Display name must contain at least one letter or number"
+        }
+      },
+      "toasts": {
+        "updating": "Updating...",
+        "update_success_title": "Success!",
+        "update_success_message": "Profile updated successfully.",
+        "update_error_title": "Error!",
+        "update_error_message": "There was an error updating your profile. Please try again.",
+        "avatar_delete_success_message": "Profile picture deleted successfully.",
+        "avatar_delete_error_message": "There was an error deleting your profile picture. Please try again.",
+        "cover_image_error": "Failed to process cover image."
       }
     },
     "preferences": {

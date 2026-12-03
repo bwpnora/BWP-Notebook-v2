@@ -5,42 +5,43 @@
  */
 
 // plane imports
+import { useTranslation } from "@plane/i18n";
 import { CycleIcon, ModuleIcon, PageIcon, ViewsIcon, WorkItemsIcon } from "@plane/propel/icons";
 import type { ISvgIcons } from "@plane/propel/icons";
 // types
 import type { TTourSteps } from "./root";
 
-const sidebarOptions: {
-  key: TTourSteps;
-  label: string;
-  Icon: React.FC<ISvgIcons>;
-}[] = [
+const sidebarOptions = [
   {
-    key: "work-items",
-    label: "Work items",
+    key: "work-items" as const,
+    labelKey: "onboarding.tour.steps.work_items.sidebar" as const,
     Icon: WorkItemsIcon,
   },
   {
-    key: "cycles",
-    label: "Cycles",
+    key: "cycles" as const,
+    labelKey: "onboarding.tour.steps.cycles.sidebar" as const,
     Icon: CycleIcon,
   },
   {
-    key: "modules",
-    label: "Modules",
+    key: "modules" as const,
+    labelKey: "onboarding.tour.steps.modules.sidebar" as const,
     Icon: ModuleIcon,
   },
   {
-    key: "views",
-    label: "Views",
+    key: "views" as const,
+    labelKey: "onboarding.tour.steps.views.sidebar" as const,
     Icon: ViewsIcon,
   },
   {
-    key: "pages",
-    label: "Pages",
+    key: "pages" as const,
+    labelKey: "onboarding.tour.steps.pages.sidebar" as const,
     Icon: PageIcon,
   },
-];
+] satisfies {
+  key: TTourSteps;
+  labelKey: string;
+  Icon: React.FC<ISvgIcons>;
+}[];
 
 type Props = {
   step: TTourSteps;
@@ -48,28 +49,28 @@ type Props = {
 };
 
 export function TourSidebar({ step, setStep }: Props) {
+  const { t } = useTranslation();
+
   return (
     <div className="col-span-3 hidden bg-surface-2 p-8 lg:block">
       <h3 className="text-16 font-medium">
-        Let{"'"}s get started!
+        {t("onboarding.tour.sidebar_heading_line1")}
         <br />
-        Get more out of Plane.
+        {t("onboarding.tour.sidebar_heading_line2")}
       </h3>
       <div className="mt-8 space-y-5">
         {sidebarOptions.map((option) => (
-          // oxlint-disable-next-line jsx_a11y/click-events-have-key-events
-          <h5
+          <button
             key={option.key}
-            className={`flex cursor-pointer items-center gap-2 border-l-[3px] py-0.5 pr-2 pl-3 text-13 font-medium capitalize ${
+            type="button"
+            className={`flex w-full cursor-pointer items-center gap-2 border-l-[3px] py-0.5 pr-2 pl-3 text-left text-13 font-medium ${
               step === option.key ? "border-accent-strong text-accent-primary" : "border-transparent text-secondary"
             }`}
             onClick={() => setStep(option.key)}
-            // oxlint-disable-next-line jsx_a11y/prefer-tag-over-role
-            role="button"
           >
             <option.Icon className="h-4 w-4" aria-hidden="true" />
-            {option.label}
-          </h5>
+            {t(option.labelKey)}
+          </button>
         ))}
       </div>
     </div>

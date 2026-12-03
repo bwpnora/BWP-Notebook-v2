@@ -4,22 +4,32 @@
  * See the LICENSE file for details.
  */
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { observer } from "mobx-react";
 import { Controller, useForm } from "react-hook-form";
 import { ImageIcon } from "lucide-react";
 // plane imports
 import { E_PASSWORD_STRENGTH } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import { Button } from "@plane/propel/button";
 import { TOAST_TYPE, setToast } from "@plane/propel/toast";
 import type { IUser } from "@plane/types";
 import { EOnboardingSteps } from "@plane/types";
-import { cn, getFileURL, getPasswordStrength, validatePersonName } from "@plane/utils";
+import {
+  cn,
+  createPersonNameValidator,
+  getFileURL,
+  getInitialOnboardingName,
+  getPasswordStrength,
+  getUserAvatarInitial,
+} from "@plane/utils";
 // components
 import { UserImageUploadModal } from "@/components/core/modals/user-image-upload-modal";
 // hooks
 import { useInstance } from "@/hooks/store/use-instance";
+import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUser, useUserProfile } from "@/hooks/store/user";
+import { useProfileValidationMessages } from "@/hooks/use-profile-validation-messages";
 // services
 import { AuthService } from "@/services/auth.service";
 // local components
@@ -54,12 +64,20 @@ const defaultValues: Partial<TProfileSetupFormValues> = {
 };
 
 export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepChange }: Props) {
+  const { t } = useTranslation();
+  const { personNameMessages } = useProfileValidationMessages();
   // states
   const [isImageUploadModalOpen, setIsImageUploadModalOpen] = useState(false);
   // store hooks
   const { data: user, updateCurrentUser } = useUser();
   const { updateUserProfile } = useUserProfile();
   const { config: instanceConfig } = useInstance();
+  const { workspaces } = useWorkspace();
+
+  const initialName = getInitialOnboardingName(user);
+  const hasWorkspaces = Object.values(workspaces ?? {}).length > 0;
+  const isFinalStep = Boolean(instanceConfig?.is_self_managed && hasWorkspaces);
+
   // form info
   const {
     getValues,
@@ -67,51 +85,72 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
     control,
     watch,
     setValue,
+    trigger,
     formState: { errors, isSubmitting, isValid },
   } = useForm<TProfileSetupFormValues>({
     defaultValues: {
       ...defaultValues,
-      first_name: user?.first_name,
-      last_name: user?.last_name,
-      avatar_url: user?.avatar_url,
+      first_name: initialName,
+      last_name: user?.last_name ?? "",
+      avatar_url: user?.avatar_url ?? "",
     },
     mode: "onChange",
   });
+
+  useEffect(() => {
+    const resolvedInitialName = getInitialOnboardingName(user);
+    if (resolvedInitialName && !getValues("first_name")) {
+      setValue("first_name", resolvedInitialName, { shouldValidate: true });
+    } else if (getValues("first_name")) {
+      void trigger("first_name");
+    }
+  }, [user, getValues, setValue, trigger]);
+
   // derived values
   const userAvatar = watch("avatar_url");
+  const currentName = watch("first_name");
+  const avatarInitial = getUserAvatarInitial(currentName, [user?.display_name, user?.username, user?.email]);
 
   const handleSetPassword = async (password: string) => {
-    const token = await authService.requestCSRFToken().then((data) => data?.csrf_token);
-    await authService.setPassword(token, { password });
+    const data = await authService.requestCSRFToken();
+    await authService.setPassword(data?.csrf_token, { password });
   };
 
-  const handleSubmitUserDetail = async (formData: TProfileSetupFormValues) => {
+  const handleSubmitUserDetail = async (formData: TProfileSetupFormValues): Promise<boolean> => {
+    const trimmedName = formData.first_name.trim();
     const userDetailsPayload: Partial<IUser> = {
-      first_name: formData.first_name,
-      last_name: formData.last_name,
+      first_name: trimmedName,
+      last_name: formData.last_name?.trim() ?? "",
       avatar_url: formData.avatar_url ?? undefined,
+      ...(!user?.display_name?.trim() ? { display_name: trimmedName } : {}),
     };
     try {
       await Promise.all([
         updateCurrentUser(userDetailsPayload),
-        formData.password && handleSetPassword(formData.password),
+        formData.password ? handleSetPassword(formData.password) : Promise.resolve(),
       ]);
+      return true;
     } catch {
       setToast({
         type: TOAST_TYPE.ERROR,
-        title: "Error",
-        message: "User details update failed. Please try again!",
+        title: t("onboarding.profile.update_error_title"),
+        message: t("onboarding.profile.update_error_message"),
       });
+      return false;
     }
   };
 
   const onSubmit = async (formData: TProfileSetupFormValues) => {
     if (!user) return;
-    updateUserProfile({
-      has_marketing_email_consent: formData.has_marketing_email_consent,
-    });
-    await handleSubmitUserDetail(formData);
-    handleStepChange(EOnboardingSteps.PROFILE_SETUP);
+    if (!instanceConfig?.is_self_managed) {
+      await updateUserProfile({
+        has_marketing_email_consent: formData.has_marketing_email_consent,
+      });
+    }
+    const isUpdated = await handleSubmitUserDetail(formData);
+    if (isUpdated) {
+      handleStepChange(EOnboardingSteps.PROFILE_SETUP);
+    }
   };
 
   const handleDelete = (url: string | null | undefined) => {
@@ -125,29 +164,21 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
   const currentConfirmPassword = watch("confirm_password") || undefined;
 
   const isValidPassword = useMemo(() => {
-    if (currentPassword) {
-      if (
-        currentPassword === currentConfirmPassword &&
-        getPasswordStrength(currentPassword) === E_PASSWORD_STRENGTH.STRENGTH_VALID
-      ) {
-        return true;
-      } else {
-        return false;
-      }
-    } else {
-      return true;
-    }
+    if (!currentPassword) return true;
+    return (
+      currentPassword === currentConfirmPassword &&
+      getPasswordStrength(currentPassword) === E_PASSWORD_STRENGTH.STRENGTH_VALID
+    );
   }, [currentPassword, currentConfirmPassword]);
 
   // Check for all available fields validation and if password field is available, then checks for password validation (strength + confirmation).
   // Also handles the condition for optional password i.e if password field is optional it only checks for above validation if it's not empty.
-  const isButtonDisabled =
-    !isSubmitting && isValid ? (isPasswordAlreadySetup ? false : isValidPassword ? false : true) : true;
+  const isButtonDisabled = isSubmitting || !isValid || (!isPasswordAlreadySetup && !isValidPassword);
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-10">
       {/* Header */}
-      <CommonOnboardingHeader title="Create your profile." description="This is how you will appear in Plane." />
+      <CommonOnboardingHeader title={t("onboarding.profile.title")} description={t("onboarding.profile.description")} />
 
       {/* Profile Picture Section */}
       <Controller
@@ -175,12 +206,11 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
           {userAvatar ? (
             <img
               src={getFileURL(userAvatar ?? "")}
-              onClick={() => setIsImageUploadModalOpen(true)}
-              alt={user?.display_name}
+              alt={currentName || user?.display_name || ""}
               className="h-full w-full rounded-full object-cover"
             />
           ) : (
-            <>{watch("first_name")[0] ?? "R"}</>
+            <>{avatarInitial}</>
           )}
         </button>
         <input type="file" className="hidden" id="profile-image-input" />
@@ -190,7 +220,9 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
           onClick={() => setIsImageUploadModalOpen(true)}
         >
           <ImageIcon className="size-4" />
-          <span className="text-13">{userAvatar ? "Change image" : "Upload image"}</span>
+          <span className="text-13">
+            {userAvatar ? t("onboarding.profile.change_image") : t("onboarding.profile.upload_image")}
+          </span>
         </button>
       </div>
 
@@ -201,17 +233,17 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
             className="block text-13 font-medium text-tertiary after:ml-0.5 after:text-danger-primary after:content-['*']"
             htmlFor="first_name"
           >
-            Name
+            {t("onboarding.profile.name_label")}
           </label>
           <Controller
             control={control}
             name="first_name"
             rules={{
-              required: "Name is required",
-              validate: validatePersonName,
+              required: personNameMessages.required,
+              validate: createPersonNameValidator({ required: true, messages: personNameMessages }),
               maxLength: {
                 value: 50,
-                message: "Name must be within 50 characters.",
+                message: personNameMessages.maxLength ?? "",
               },
             }}
             render={({ field: { value, onChange, ref } }) => (
@@ -222,7 +254,6 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
                 type="text"
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
-                autoFocus
                 className={cn(
                   "w-full rounded-md border border-strong bg-surface-1 px-3 py-2 text-secondary transition-all duration-200 placeholder:text-placeholder focus:border-transparent focus:ring-2 focus:ring-accent-strong focus:outline-none",
                   {
@@ -230,8 +261,8 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
                     "border-danger-strong": errors.first_name,
                   }
                 )}
-                placeholder="Enter your full name"
-                autoComplete="on"
+                placeholder={t("onboarding.profile.name_placeholder")}
+                autoComplete="name"
               />
             )}
           />
@@ -248,7 +279,7 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
       </div>
       {/* Continue Button */}
       <Button variant="primary" type="submit" className="w-full" size="xl" disabled={isButtonDisabled}>
-        Continue
+        {isFinalStep ? t("onboarding.profile.finish") : t("onboarding.profile.continue")}
       </Button>
 
       {/* Marketing Consent */}

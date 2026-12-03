@@ -191,5 +191,155 @@
       "title": "Discover why teams switch to Plane",
       "description": "Compare Plane with the tools you use today and see the difference."
     }
+  },
+  "onboarding": {
+    "page_title": "Account Setup - BWP Notebook",
+    "toasts": {
+      "finish_error_title": "Failed",
+      "finish_error_message": "Failed to finish onboarding. Please try again later."
+    },
+    "switch_account": {
+      "wrong_account": "Switch account?",
+      "title": "Switch account",
+      "description_with_account": "If you signed in with {account} unintentionally, you can sign out and switch to a different account here.",
+      "description_generic": "You can sign out and switch to a different account here.",
+      "confirm": "Switch account",
+      "switching": "Switching...",
+      "cancel": "Cancel",
+      "sign_out_error_title": "Error!",
+      "sign_out_error_message": "Failed to sign out. Please try again."
+    },
+    "profile": {
+      "title": "Complete your profile",
+      "description": "This is how you will appear to your colleagues in BWP Notebook.",
+      "upload_image": "Upload image",
+      "change_image": "Change image",
+      "name_label": "Full name",
+      "name_placeholder": "Enter your full name",
+      "continue": "Continue",
+      "finish": "Finish & get started",
+      "update_error_title": "Error",
+      "update_error_message": "Failed to update your profile. Please try again."
+    },
+    "password": {
+      "toggle_title": "Set a password",
+      "optional": "(Optional)",
+      "password_placeholder": "Set a password",
+      "confirm_label": "Confirm password",
+      "confirm_placeholder": "Confirm password",
+      "mismatch": "Passwords do not match",
+      "match": "✓ Passwords match"
+    },
+    "consent": {
+      "marketing_label": "I agree to receive updates and communications from BWP Notebook"
+    },
+    "role": {
+      "title": "What is your role?",
+      "description": "Help us set up BWP Notebook for how you work.",
+      "select_one": "Select one",
+      "required": "Please select your role",
+      "continue": "Continue",
+      "skip": "Skip",
+      "toast_success_title": "Success",
+      "toast_success_message": "Profile setup completed!",
+      "toast_error_title": "Error",
+      "toast_error_message": "Profile setup failed. Please try again.",
+      "options": {
+        "product-manager": "Product / Project Manager",
+        "engineering-manager": "Engineering Manager",
+        "designer": "Designer",
+        "developer": "Developer",
+        "founder-executive": "Founder / Executive",
+        "operations-manager": "Operations Manager",
+        "others": "Others"
+      }
+    },
+    "usecase": {
+      "title": "What brings you to BWP Notebook?",
+      "description": "Tell us your goals and how your team works.",
+      "select_multiple": "Select one or more",
+      "required": "Please select at least one option",
+      "continue": "Continue",
+      "skip": "Skip",
+      "options": {
+        "plan_roadmaps": "Plan and track roadmaps",
+        "manage_sprints": "Manage sprints and execution cycles",
+        "cross_functional": "Coordinate cross-functional projects",
+        "replace_tool": "Replace our current tool",
+        "exploring": "Just exploring"
+      }
+    },
+    "workspace": {
+      "create": {
+        "title": "Create your workspace",
+        "description": "All your work — unified in one place.",
+        "name_placeholder": "Enter workspace name",
+        "disabled_message": "You do not have any workspace invitations yet and workspace creation has been restricted by your administrator. Please ask a workspace administrator to add you first, then return to this screen.",
+        "join_existing": "Join existing workspace",
+        "just_myself": "Just myself"
+      },
+      "join": {
+        "title": "Join invites or create a workspace",
+        "description": "All your work — unified in one place.",
+        "continue": "Continue",
+        "create_new": "Create new workspace",
+        "empty": "No invitations found"
+      }
+    },
+    "team": {
+      "title": "Invite your teammates",
+      "description": "Work in BWP Notebook happens best with your team. Invite your colleagues to collaborate together.",
+      "email_column": "Email",
+      "role_column": "Role",
+      "email_placeholder": "name@imperialdalat.com",
+      "invalid_email_short": "Invalid email address",
+      "invalid_email": "That does not look like a valid email address.",
+      "add_another": "Add another",
+      "continue": "Continue",
+      "do_later": "I'll do it later",
+      "toast_success_title": "Success!",
+      "toast_success_message": "Invitations sent successfully.",
+      "toast_error_title": "Error!",
+      "toast_error_message": "Failed to send invitations. Please try again."
+    },
+    "tour": {
+      "welcome_title": "Welcome to BWP Notebook, {name}",
+      "welcome_title_anonymous": "Welcome to BWP Notebook",
+      "welcome_description": "We're glad to have you on BWP Notebook. You can now manage your projects and workflows with ease.",
+      "take_tour": "Take a Product Tour",
+      "skip_tour": "No thanks, I'll explore it myself",
+      "sidebar_heading_line1": "Let's get started!",
+      "sidebar_heading_line2": "Get more out of BWP Notebook.",
+      "back": "Back",
+      "next": "Next",
+      "create_first_project": "Create your first project",
+      "steps": {
+        "work_items": {
+          "sidebar": "Work items",
+          "title": "Plan with work items",
+          "description": "The work item is the building block of BWP Notebook. Most concepts are associated with work items and their properties."
+        },
+        "cycles": {
+          "sidebar": "Cycles",
+          "title": "Move with cycles",
+          "description": "Cycles help you and your team progress faster, similar to time-boxed sprints."
+        },
+        "modules": {
+          "sidebar": "Modules",
+          "title": "Break into modules",
+          "description": "Modules break large initiatives into clear groups so you can organize and track progress better."
+        },
+        "views": {
+          "sidebar": "Views",
+          "title": "Custom views",
+          "description": "Create custom filters to display only the work items that matter to you. Save and share them in a few clicks."
+        },
+        "pages": {
+          "sidebar": "Pages",
+          "title": "Document with pages",
+          "description": "Use Pages to quickly capture meeting notes, procedures, or daily plans."
+        }
+      }
+    }
   }
 }

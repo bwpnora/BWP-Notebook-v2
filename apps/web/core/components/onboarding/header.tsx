@@ -10,7 +10,7 @@ import { ChevronLeftIcon } from "@plane/propel/icons";
 import { Tooltip } from "@plane/propel/tooltip";
 import type { TOnboardingStep } from "@plane/types";
 import { EOnboardingSteps } from "@plane/types";
-import { cn } from "@plane/utils";
+import { cn, getOnboardingDisplayName } from "@plane/utils";
 // components
 import { BrandLogo } from "@/components/common/brand-logo";
 // hooks
@@ -23,10 +23,11 @@ type OnboardingHeaderProps = {
   currentStep: EOnboardingSteps;
   updateCurrentStep: (step: EOnboardingSteps) => void;
   hasInvitations: boolean;
+  hasWorkspaces?: boolean;
 };
 
 export const OnboardingHeader = observer(function OnboardingHeader(props: OnboardingHeaderProps) {
-  const { currentStep, updateCurrentStep, hasInvitations } = props;
+  const { currentStep, updateCurrentStep, hasInvitations, hasWorkspaces = false } = props;
   // store hooks
   const { data: user } = useUser();
   const { config: instanceConfig } = useInstance();
@@ -50,23 +51,21 @@ export const OnboardingHeader = observer(function OnboardingHeader(props: Onboar
   // can go back
   const canGoBack = ![EOnboardingSteps.PROFILE_SETUP, EOnboardingSteps.INVITE_MEMBERS].includes(currentStep);
 
-  // step order for progress tracking — include INVITE_MEMBERS if user is currently on it
-  const showInviteStep = !hasInvitations || currentStep === EOnboardingSteps.INVITE_MEMBERS;
+  // step order for progress tracking — skip workspace/invite steps when user already belongs to a workspace
+  const showWorkspaceStep = !hasWorkspaces || currentStep === EOnboardingSteps.WORKSPACE_CREATE_OR_JOIN;
+  const showInviteStep = (!hasWorkspaces && !hasInvitations) || currentStep === EOnboardingSteps.INVITE_MEMBERS;
   const stepOrder: TOnboardingStep[] = [
     EOnboardingSteps.PROFILE_SETUP,
     ...(isSelfManaged ? [] : [EOnboardingSteps.ROLE_SETUP, EOnboardingSteps.USE_CASE_SETUP]),
-    EOnboardingSteps.WORKSPACE_CREATE_OR_JOIN,
+    ...(showWorkspaceStep ? [EOnboardingSteps.WORKSPACE_CREATE_OR_JOIN] : []),
     ...(showInviteStep ? [EOnboardingSteps.INVITE_MEMBERS] : []),
   ];
 
   // derived values
-  const currentStepNumber = stepOrder.indexOf(currentStep) + 1;
-  const totalSteps = stepOrder.length;
-  const userName = user?.display_name
-    ? user?.display_name
-    : user?.first_name
-      ? `${user?.first_name} ${user?.last_name ?? ""}`
-      : user?.email;
+  const currentStepIndex = stepOrder.indexOf(currentStep);
+  const currentStepNumber = currentStepIndex >= 0 ? currentStepIndex + 1 : 1;
+  const totalSteps = Math.max(stepOrder.length, 1);
+  const userName = getOnboardingDisplayName(user);
 
   return (
     <div className="sticky top-0 z-10 flex flex-col gap-4">

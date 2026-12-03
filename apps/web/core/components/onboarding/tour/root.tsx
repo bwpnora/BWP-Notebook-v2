@@ -7,8 +7,10 @@
 import { useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
+import { useTranslation } from "@plane/i18n";
 import { Button } from "@plane/propel/button";
 import { CloseIcon } from "@plane/propel/icons";
+import { getOnboardingDisplayName } from "@plane/utils";
 // assets
 import CyclesTour from "@/app/assets/onboarding/cycles.webp?url";
 import IssuesTour from "@/app/assets/onboarding/issues.webp?url";
@@ -29,59 +31,50 @@ export type TOnboardingTourProps = {
 
 export type TTourSteps = "welcome" | "work-items" | "cycles" | "modules" | "views" | "pages";
 
-const TOUR_STEPS: {
-  key: TTourSteps;
-  title: string;
-  description: string;
-  image: string;
-  prevStep?: TTourSteps;
-  nextStep?: TTourSteps;
-}[] = [
+const TOUR_STEPS = [
   {
-    key: "work-items",
-    title: "Plan with work items",
-    description:
-      "The work item is the building block of BWP Notebook. Most concepts are associated with work items and their properties.",
+    key: "work-items" as const,
+    titleKey: "onboarding.tour.steps.work_items.title" as const,
+    descriptionKey: "onboarding.tour.steps.work_items.description" as const,
     image: IssuesTour,
-    nextStep: "cycles",
+    nextStep: "cycles" as const,
   },
   {
-    key: "cycles",
-    title: "Move with cycles",
-    description:
-      "Cycles help you and your team to progress faster, similar to the sprints commonly used in agile development.",
+    key: "cycles" as const,
+    titleKey: "onboarding.tour.steps.cycles.title" as const,
+    descriptionKey: "onboarding.tour.steps.cycles.description" as const,
     image: CyclesTour,
-    prevStep: "work-items",
-    nextStep: "modules",
+    prevStep: "work-items" as const,
+    nextStep: "modules" as const,
   },
   {
-    key: "modules",
-    title: "Break into modules",
-    description: "Modules break your big thing into Projects or Features, to help you organize better.",
+    key: "modules" as const,
+    titleKey: "onboarding.tour.steps.modules.title" as const,
+    descriptionKey: "onboarding.tour.steps.modules.description" as const,
     image: ModulesTour,
-    prevStep: "cycles",
-    nextStep: "views",
+    prevStep: "cycles" as const,
+    nextStep: "views" as const,
   },
   {
-    key: "views",
-    title: "Views",
-    description:
-      "Create custom filters to display only the work items that matter to you. Save and share your filters in just a few clicks.",
+    key: "views" as const,
+    titleKey: "onboarding.tour.steps.views.title" as const,
+    descriptionKey: "onboarding.tour.steps.views.description" as const,
     image: ViewsTour,
-    prevStep: "modules",
-    nextStep: "pages",
+    prevStep: "modules" as const,
+    nextStep: "pages" as const,
   },
   {
-    key: "pages",
-    title: "Document with pages",
-    description: "Use Pages to quickly jot down work items when you're in a meeting or starting a day.",
+    key: "pages" as const,
+    titleKey: "onboarding.tour.steps.pages.title" as const,
+    descriptionKey: "onboarding.tour.steps.pages.description" as const,
     image: PagesTour,
-    prevStep: "views",
+    prevStep: "views" as const,
   },
 ];
 
 export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) {
   const { onComplete } = props;
+  const { t } = useTranslation();
   // states
   const [step, setStep] = useState<TTourSteps>("welcome");
   // store hooks
@@ -90,6 +83,7 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
 
   const currentStepIndex = TOUR_STEPS.findIndex((tourStep) => tourStep.key === step);
   const currentStep = TOUR_STEPS[currentStepIndex];
+  const userName = getOnboardingDisplayName(currentUser);
 
   return (
     <>
@@ -101,12 +95,11 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
             </div>
             <div className="flex flex-col overflow-y-auto p-6">
               <h3 className="font-semibold sm:text-18">
-                Welcome to BWP Notebook, {currentUser?.first_name} {currentUser?.last_name}
+                {userName
+                  ? t("onboarding.tour.welcome_title", { name: userName })
+                  : t("onboarding.tour.welcome_title_anonymous")}
               </h3>
-              <p className="mt-3 text-13 text-secondary">
-                We{"'"}re glad that you decided to use BWP Notebook. You can now manage your projects with ease. Get
-                started by creating a project.
-              </p>
+              <p className="mt-3 text-13 text-secondary">{t("onboarding.tour.welcome_description")}</p>
               <div className="flex h-full items-end">
                 <div className="mt-12 flex items-center gap-6">
                   <Button
@@ -115,7 +108,7 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
                       setStep("work-items");
                     }}
                   >
-                    Take a Product Tour
+                    {t("onboarding.tour.take_tour")}
                   </Button>
                   <button
                     type="button"
@@ -124,7 +117,7 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
                       onComplete();
                     }}
                   >
-                    No thanks, I will explore it myself
+                    {t("onboarding.tour.skip_tour")}
                   </button>
                 </div>
               </div>
@@ -138,7 +131,7 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
             className="fixed top-[19%] right-[9%] z-10 translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border border-strong bg-surface-1 p-1 sm:top-[11.5%] md:right-[24%] lg:right-[19%]"
             onClick={onComplete}
           >
-            <CloseIcon className="border-strong- h-3 w-3 text-primary" />
+            <CloseIcon className="h-3 w-3 text-primary" />
           </button>
           <TourSidebar step={step} setStep={setStep} />
           <div className="col-span-10 h-full overflow-hidden lg:col-span-7">
@@ -147,21 +140,27 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
                 currentStepIndex % 2 === 0 ? "justify-end" : "justify-start"
               }`}
             >
-              <img src={currentStep?.image} className="h-full w-full object-cover" alt={currentStep?.title} />
+              {currentStep && (
+                <img src={currentStep.image} className="h-full w-full object-cover" alt={t(currentStep.titleKey)} />
+              )}
             </div>
             <div className="flex h-1/2 flex-col overflow-y-auto p-4 sm:h-2/5">
-              <h3 className="font-semibold sm:text-18">{currentStep?.title}</h3>
-              <p className="mt-3 text-13 text-secondary">{currentStep?.description}</p>
+              {currentStep && (
+                <>
+                  <h3 className="font-semibold sm:text-18">{t(currentStep.titleKey)}</h3>
+                  <p className="mt-3 text-13 text-secondary">{t(currentStep.descriptionKey)}</p>
+                </>
+              )}
               <div className="mt-3 flex h-full items-end justify-between gap-4">
                 <div className="flex items-center gap-4">
                   {currentStep?.prevStep && (
                     <Button variant="secondary" onClick={() => setStep(currentStep.prevStep ?? "welcome")}>
-                      Back
+                      {t("onboarding.tour.back")}
                     </Button>
                   )}
                   {currentStep?.nextStep && (
                     <Button variant="primary" onClick={() => setStep(currentStep.nextStep ?? "work-items")}>
-                      Next
+                      {t("onboarding.tour.next")}
                     </Button>
                   )}
                 </div>
@@ -173,7 +172,7 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
                       toggleCreateProjectModal(true);
                     }}
                   >
-                    Create your first project
+                    {t("onboarding.tour.create_first_project")}
                   </Button>
                 )}
               </div>

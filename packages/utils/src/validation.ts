@@ -19,19 +19,19 @@
 
 /**
  * Person Name Pattern (for first_name, last_name)
- * Allows: Unicode letters (\p{L}), spaces, hyphens, apostrophes
- * Use case: Accommodates international names like "José", "李明", "محمد", "Müller"
+ * Allows: Unicode letters (\p{L}), combining diacritical marks (\p{M}), spaces, hyphens, apostrophes
+ * Use case: Accommodates international names in both NFC and NFD forms (e.g., "Trần Thị Loan Anh", "José", "李明")
  * Blocks: Injection-risk characters and special symbols
  */
-export const PERSON_NAME_REGEX = /^[\p{L}\s'-]+$/u;
+export const PERSON_NAME_REGEX = /^[\p{L}\p{M}\s'-]+$/u;
 
 /**
- * Display Name Pattern (for display_name, usernames)
- * Allows: Unicode letters (\p{L}), numbers (\p{N}), underscore, period, hyphen
- * Use case: International usernames like "josé_123", "李明.dev", "müller-2024"
- * Blocks: Spaces and injection-risk characters
+ * Display Name Pattern (for display_name)
+ * Allows: Unicode letters (\p{L}), combining marks (\p{M}), numbers (\p{N}), spaces, underscore, period, hyphen
+ * Use case: Supports natural Vietnamese/international display names ("Trần Thị Loan Anh") and handles ("loan.anh_01")
+ * Blocks: Injection-risk characters
  */
-export const DISPLAY_NAME_REGEX = /^[\p{L}\p{N}_.-]+$/u;
+export const DISPLAY_NAME_REGEX = /^[\p{L}\p{M}\p{N}\s_.-]+$/u;
 
 /**
  * Company/Organization Name Pattern (for company_name, workspace names)
@@ -59,65 +59,107 @@ export const SLUG_REGEX = /^[\p{L}\p{N}_-]+$/u;
 // VALIDATION FUNCTIONS
 // =============================================================================
 
-/**
- * @description Validates person names (first name, last name)
- * @param {string} name - Name to validate
- * @returns {boolean | string} true if valid, error message if invalid
- * @example
- * validatePersonName("John") // returns true
- * validatePersonName("O'Brien") // returns true
- * validatePersonName("Jean-Paul") // returns true
- * validatePersonName("John<script>") // returns error message
- */
-export const validatePersonName = (name: string): boolean | string => {
-  if (!name || name.trim() === "") {
-    return "Name is required";
-  }
+export type TPersonNameValidationMessages = {
+  required?: string;
+  maxLength?: string;
+  injectionChars?: string;
+  invalidChars?: string;
+};
 
-  if (name.length > 50) {
-    return "Name must be 50 characters or less";
-  }
+export type TDisplayNameValidationMessages = {
+  required?: string;
+  maxLength?: string;
+  injectionChars?: string;
+  invalidChars?: string;
+  alphanumericRequired?: string;
+};
 
-  if (hasInjectionRiskChars(name)) {
-    return "Names cannot contain special characters like < > ' \" { } [ ] * ^ ! # %";
-  }
+export type TPersonNameValidationOptions = {
+  required?: boolean;
+  messages?: TPersonNameValidationMessages;
+};
 
-  if (!PERSON_NAME_REGEX.test(name)) {
-    return "Names can only contain letters, spaces, hyphens, and apostrophes";
-  }
-
-  return true;
+export type TDisplayNameValidationOptions = {
+  required?: boolean;
+  messages?: TDisplayNameValidationMessages;
 };
 
 /**
- * @description Validates display names and usernames
- * @param {string} displayName - Display name to validate
- * @returns {boolean | string} true if valid, error message if invalid
- * @example
- * validateDisplayName("john_doe") // returns true
- * validateDisplayName("john.doe-123") // returns true
- * validateDisplayName("john doe") // returns error message (spaces not allowed)
- * validateDisplayName("john<>doe") // returns error message
+ * @description Creates a React Hook Form-safe person name validator with optional required flag and localized messages
  */
-export const validateDisplayName = (displayName: string): boolean | string => {
-  if (!displayName || displayName.trim() === "") {
-    return true; // Display name is optional in most cases
-  }
+export const createPersonNameValidator =
+  (options?: TPersonNameValidationOptions) =>
+  (name: string | null | undefined): boolean | string => {
+    const required = options?.required ?? true;
+    const messages = options?.messages;
+    const value = name ?? "";
 
-  if (displayName.length > 50) {
-    return "Display name must be 50 characters or less";
-  }
+    if (value.trim() === "") {
+      return required ? (messages?.required ?? "Name is required") : true;
+    }
 
-  if (hasInjectionRiskChars(displayName)) {
-    return "Display name cannot contain special characters like < > ' \" { } [ ] * ^ ! # %";
-  }
+    if (value.length > 50) {
+      return messages?.maxLength ?? "Name must be 50 characters or less";
+    }
 
-  if (!DISPLAY_NAME_REGEX.test(displayName)) {
-    return "Display name can only contain letters, numbers, periods, hyphens, and underscores";
-  }
+    if (hasInjectionRiskChars(value)) {
+      return messages?.injectionChars ?? "Names cannot contain special characters like < > ' \" { } [ ] * ^ ! # %";
+    }
 
-  return true;
-};
+    if (!PERSON_NAME_REGEX.test(value)) {
+      return messages?.invalidChars ?? "Names can only contain letters, spaces, hyphens, and apostrophes";
+    }
+
+    return true;
+  };
+
+/**
+ * @description Validates person names (first name, last name) — 1-arg signature stays 100% compatible with React Hook Form `validate: validatePersonName`
+ */
+export const validatePersonName = (name: string): boolean | string => createPersonNameValidator()(name);
+
+/**
+ * @description Creates a React Hook Form-safe display name validator allowing Unicode letters/marks, digits, spaces, periods, hyphens, and underscores
+ */
+export const createDisplayNameValidator =
+  (options?: TDisplayNameValidationOptions) =>
+  (displayName: string | null | undefined): boolean | string => {
+    const required = options?.required ?? false;
+    const messages = options?.messages;
+    const value = displayName ?? "";
+
+    if (value.trim() === "") {
+      return required ? (messages?.required ?? "Display name is required") : true;
+    }
+
+    if (value.length > 50) {
+      return messages?.maxLength ?? "Display name must be 50 characters or less";
+    }
+
+    if (hasInjectionRiskChars(value)) {
+      return (
+        messages?.injectionChars ?? "Display name cannot contain special characters like < > ' \" { } [ ] * ^ ! # %"
+      );
+    }
+
+    if (!DISPLAY_NAME_REGEX.test(value)) {
+      return (
+        messages?.invalidChars ??
+        "Display name can only contain letters, numbers, spaces, periods, hyphens, and underscores"
+      );
+    }
+
+    if (!HAS_ALPHANUMERIC_REGEX.test(value)) {
+      return messages?.alphanumericRequired ?? "Display name must contain at least one letter or number";
+    }
+
+    return true;
+  };
+
+/**
+ * @description Validates display names — 1-arg signature stays 100% compatible with React Hook Form `validate: validateDisplayName`
+ */
+export const validateDisplayName = (displayName: string): boolean | string => createDisplayNameValidator()(displayName);
 
 /**
  * @description Validates company and organization names

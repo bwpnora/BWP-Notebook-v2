@@ -8,6 +8,7 @@ import { observer } from "mobx-react";
 import { Controller, useForm } from "react-hook-form";
 import { Box, PenTool, Rocket, Monitor, RefreshCw } from "lucide-react";
 // plane imports
+import { useTranslation } from "@plane/i18n";
 import { Button } from "@plane/propel/button";
 import { CheckIcon, ViewsIcon } from "@plane/propel/icons";
 import { TOAST_TYPE, setToast } from "@plane/propel/toast";
@@ -24,20 +25,21 @@ type Props = {
 };
 
 const ROLES = [
-  { id: "product-manager", label: "Product Manager", icon: Box },
-  { id: "engineering-manager", label: "Engineering Manager", icon: ViewsIcon },
-  { id: "designer", label: "Designer", icon: PenTool },
-  { id: "developer", label: "Developer", icon: Monitor },
-  { id: "founder-executive", label: "Founder/Executive", icon: Rocket },
-  { id: "operations-manager", label: "Operations Manager", icon: RefreshCw },
-  { id: "others", label: "Others", icon: Box },
-];
+  { id: "product-manager", labelKey: "onboarding.role.options.product-manager", icon: Box },
+  { id: "engineering-manager", labelKey: "onboarding.role.options.engineering-manager", icon: ViewsIcon },
+  { id: "designer", labelKey: "onboarding.role.options.designer", icon: PenTool },
+  { id: "developer", labelKey: "onboarding.role.options.developer", icon: Monitor },
+  { id: "founder-executive", labelKey: "onboarding.role.options.founder-executive", icon: Rocket },
+  { id: "operations-manager", labelKey: "onboarding.role.options.operations-manager", icon: RefreshCw },
+  { id: "others", labelKey: "onboarding.role.options.others", icon: Box },
+] as const;
 
 const defaultValues = {
   role: "",
 };
 
 export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange }: Props) {
+  const { t } = useTranslation();
   // store hooks
   const { data: profile, updateUserProfile } = useUserProfile();
   // form info
@@ -59,20 +61,17 @@ export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange 
       role: formData.role,
     };
     try {
-      await Promise.all([
-        updateUserProfile(profileUpdatePayload),
-        // totalSteps > 2 && stepChange({ profile_complete: true }),
-      ]);
+      await updateUserProfile(profileUpdatePayload);
       setToast({
         type: TOAST_TYPE.SUCCESS,
-        title: "Success",
-        message: "Profile setup completed!",
+        title: t("onboarding.role.toast_success_title"),
+        message: t("onboarding.role.toast_success_message"),
       });
     } catch {
       setToast({
         type: TOAST_TYPE.ERROR,
-        title: "Error",
-        message: "Profile setup failed. Please try again!",
+        title: t("onboarding.role.toast_error_title"),
+        message: t("onboarding.role.toast_error_message"),
       });
     }
   };
@@ -87,20 +86,20 @@ export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange 
     handleStepChange(EOnboardingSteps.ROLE_SETUP);
   };
 
-  const isButtonDisabled = !isSubmitting && isValid ? false : true;
+  const isButtonDisabled = isSubmitting || !isValid;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-10">
       {/* Header */}
-      <CommonOnboardingHeader title="What's your role?" description="Let's set up Plane for how you work." />
+      <CommonOnboardingHeader title={t("onboarding.role.title")} description={t("onboarding.role.description")} />
       {/* Role Selection */}
       <div className="flex flex-col gap-3">
-        <p className="text-body-sm-semibold text-placeholder">Select one</p>
+        <p className="text-body-sm-semibold text-placeholder">{t("onboarding.role.select_one")}</p>
         <Controller
           control={control}
           name="role"
           rules={{
-            required: "This field is required",
+            required: t("onboarding.role.required"),
           }}
           render={({ field: { value, onChange } }) => (
             <div className="flex flex-col gap-3">
@@ -111,6 +110,7 @@ export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange 
                 return (
                   <button
                     key={role.id}
+                    type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       e.preventDefault();
@@ -124,16 +124,12 @@ export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange 
                   >
                     <div className="flex items-center space-x-3">
                       <Icon className="size-3.5" />
-                      <span className="text-body-sm-semibold">{role.label}</span>
+                      <span className="text-body-sm-semibold">{t(role.labelKey)}</span>
                     </div>
                     {isSelected && (
-                      <>
-                        <button
-                          className={`border-blue-500 flex size-4 items-center justify-center rounded-sm border-2 bg-accent-primary`}
-                        >
-                          <CheckIcon className="h-3 w-3 text-on-color" />
-                        </button>
-                      </>
+                      <span className="flex size-4 items-center justify-center rounded-sm border-2 border-accent-strong bg-accent-primary">
+                        <CheckIcon className="h-3 w-3 text-on-color" />
+                      </span>
                     )}
                   </button>
                 );
@@ -146,10 +142,10 @@ export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange 
       {/* Action Buttons */}
       <div className="space-y-3">
         <Button variant="primary" type="submit" className="w-full" size="xl" disabled={isButtonDisabled}>
-          Continue
+          {t("onboarding.role.continue")}
         </Button>
-        <Button variant="ghost" onClick={handleSkip} className="w-full text-tertiary" size="xl">
-          Skip
+        <Button variant="ghost" type="button" onClick={handleSkip} className="w-full text-tertiary" size="xl">
+          {t("onboarding.role.skip")}
         </Button>
       </div>
     </form>

@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
+import { useTranslation } from "@plane/i18n";
 import { TOAST_TYPE, setToast } from "@plane/propel/toast";
 import type { IWorkspaceMemberInvitation, TOnboardingStep, TOnboardingSteps, TUserProfile } from "@plane/types";
 import { EOnboardingSteps } from "@plane/types";
@@ -24,6 +25,7 @@ type Props = {
 
 export const OnboardingRoot = observer(function OnboardingRoot({ invitations = [] }: Props) {
   const [currentStep, setCurrentStep] = useState<TOnboardingStep>(EOnboardingSteps.PROFILE_SETUP);
+  const { t } = useTranslation();
   // store hooks
   const { data: user } = useUser();
   const { data: userProfile, updateUserProfile, finishUserOnboarding } = useUserProfile();
@@ -31,6 +33,7 @@ export const OnboardingRoot = observer(function OnboardingRoot({ invitations = [
   const { config: instanceConfig } = useInstance();
 
   const workspacesList = Object.values(workspaces ?? {});
+  const hasWorkspaces = workspacesList.length > 0;
   const isSelfManaged = instanceConfig?.is_self_managed;
 
   // Calculate total steps based on whether invitations are available
@@ -41,14 +44,14 @@ export const OnboardingRoot = observer(function OnboardingRoot({ invitations = [
     if (!user) return;
     try {
       await finishUserOnboarding();
-    } catch (_error) {
+    } catch {
       setToast({
         type: TOAST_TYPE.ERROR,
-        title: "Failed",
-        message: "Failed to finish onboarding, Please try again later.",
+        title: t("onboarding.toasts.finish_error_title"),
+        message: t("onboarding.toasts.finish_error_message"),
       });
     }
-  }, [user, finishUserOnboarding]);
+  }, [user, finishUserOnboarding, t]);
 
   // handle step change
   const stepChange = useCallback(
@@ -135,6 +138,7 @@ export const OnboardingRoot = observer(function OnboardingRoot({ invitations = [
         currentStep={currentStep}
         updateCurrentStep={updateCurrentStep}
         hasInvitations={hasInvitations}
+        hasWorkspaces={hasWorkspaces}
       />
 
       {/* Main content area */}

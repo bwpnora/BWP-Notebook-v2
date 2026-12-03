@@ -37,6 +37,51 @@
         "states": {
           "sending": "Đang gửi…"
         }
+      },
+      "form": {
+        "first_name": {
+          "placeholder": "Nhập tên của bạn"
+        },
+        "last_name": {
+          "placeholder": "Nhập họ của bạn (không bắt buộc)"
+        },
+        "display_name": {
+          "placeholder": "Nhập tên hiển thị (hỗ trợ tiếng Việt có dấu)"
+        },
+        "username": {
+          "label": "Tên người dùng",
+          "placeholder": "Chưa thiết lập"
+        },
+        "email": {
+          "label": "Email",
+          "placeholder": "Chưa thiết lập email"
+        },
+        "cover_image_alt": "Ảnh bìa"
+      },
+      "validation": {
+        "person_name": {
+          "required": "Vui lòng nhập tên",
+          "max_length": "Tên không được vượt quá 50 ký tự",
+          "injection_chars": "Tên không được chứa ký tự đặc biệt như < > ' \" { } [ ] * ^ ! # %",
+          "invalid_chars": "Tên chỉ được chứa chữ cái, khoảng trắng và dấu gạch nối"
+        },
+        "display_name": {
+          "required": "Vui lòng nhập tên hiển thị",
+          "max_length": "Tên hiển thị không được vượt quá 50 ký tự",
+          "injection_chars": "Tên hiển thị không được chứa ký tự đặc biệt như < > ' \" { } [ ] * ^ ! # %",
+          "invalid_chars": "Tên hiển thị chỉ được chứa chữ cái (có dấu), chữ số, khoảng trắng, dấu chấm, gạch ngang và gạch dưới",
+          "alphanumeric_required": "Tên hiển thị phải chứa ít nhất một chữ cái hoặc chữ số"
+        }
+      },
+      "toasts": {
+        "updating": "Đang cập nhật...",
+        "update_success_title": "Thành công!",
+        "update_success_message": "Cập nhật hồ sơ thành công.",
+        "update_error_title": "Lỗi!",
+        "update_error_message": "Không thể cập nhật hồ sơ. Vui lòng thử lại.",
+        "avatar_delete_success_message": "Đã xóa ảnh đại diện thành công.",
+        "avatar_delete_error_message": "Không thể xóa ảnh đại diện. Vui lòng thử lại.",
+        "cover_image_error": "Không thể xử lý ảnh bìa."
       }
     },
     "preferences": {
